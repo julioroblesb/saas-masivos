@@ -3,13 +3,15 @@ import { redirect } from 'next/navigation';
 import CobranzaManager from './CobranzaManager';
 
 export const metadata = {
-  title: 'Cobranza | CRM Negocios',
+  title: 'Cobranza',
 };
 
 export default async function CobranzaPage() {
   const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) redirect('/login');
 
   const { data: profile } = await supabase
@@ -23,7 +25,8 @@ export default async function CobranzaPage() {
   // Fetch completed visits with pending or partial payment status
   const { data: rawVisits, error: visitsErr } = await supabase
     .from('spa_visits')
-    .select(`
+    .select(
+      `
       id,
       visit_date,
       scheduled_date,
@@ -34,7 +37,8 @@ export default async function CobranzaPage() {
       contact_id,
       crm_marketing_contacts!spa_visits_contact_tenant_fkey (name, phone),
       spa_services (name)
-    `)
+    `,
+    )
     .eq('company_id', profile.company_id)
     .eq('status', 'completado')
     .in('payment_status', ['pendiente', 'parcial'])
@@ -91,7 +95,11 @@ export default async function CobranzaPage() {
         amount_paid,
         payments: visitPayments.map((payment) => ({
           ...payment,
-          payment_date: payment.payment_date || visit.visit_date || visit.scheduled_date || new Date().toISOString(),
+          payment_date:
+            payment.payment_date ||
+            visit.visit_date ||
+            visit.scheduled_date ||
+            new Date().toISOString(),
         })),
         debt_due_date: visit.debt_due_date,
         payment_status: visit.payment_status,
@@ -104,11 +112,9 @@ export default async function CobranzaPage() {
 
   return (
     <div className="flex flex-col h-full animate-in fade-in duration-500">
-      <div className="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="type-page-title text-black dark:text-white">
-            Cobranza
-          </h1>
+          <h1 className="type-page-title text-black dark:text-white">Cobranza</h1>
           <p className="text-zinc-500 mt-1 font-medium">Gestión de deudas y saldos pendientes.</p>
         </div>
       </div>

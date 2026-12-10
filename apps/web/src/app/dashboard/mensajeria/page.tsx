@@ -2,9 +2,13 @@ import MensajeriaView from '@/modules/mensajeria/MensajeriaView';
 import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 
+export const metadata = { title: 'Mensajería' };
+
 export default async function MensajeriaPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
     redirect('/login');

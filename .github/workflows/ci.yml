@@ -99,3 +99,6 @@ jobs:
 
       - name: Desktop, mobile and role E2E tests
         run: npm run test:e2e
+
+      - name: Isolated workspace UX and accessibility tests
+        run: npm run test:ux

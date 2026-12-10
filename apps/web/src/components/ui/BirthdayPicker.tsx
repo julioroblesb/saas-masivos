@@ -50,7 +50,7 @@ export function BirthdayPicker({ value, onChange, className = '' }: BirthdayPick
     if (['04', '06', '09', '11'].includes(m)) return 30;
     if (m === '02') {
       const yearNum = y ? parseInt(y) : 1990;
-      const isLeap = (yearNum % 4 === 0 && yearNum % 100 !== 0) || (yearNum % 400 === 0);
+      const isLeap = (yearNum % 4 === 0 && yearNum % 100 !== 0) || yearNum % 400 === 0;
       return isLeap ? 29 : 28;
     }
     return 31;
@@ -66,8 +66,9 @@ export function BirthdayPicker({ value, onChange, className = '' }: BirthdayPick
     <div className={`grid grid-cols-[1fr,1.5fr,1fr] gap-2 ${className}`}>
       <div>
         <CustomSelect
+          aria-label="Día de cumpleaños"
           options={days}
-          value={days.find(d => d.value === dayStr) || null}
+          value={days.find((d) => d.value === dayStr) || null}
           onChange={(opt) => handleDayChange(opt?.value || '')}
           placeholder="Día"
           isSearchable={false}
@@ -75,8 +76,9 @@ export function BirthdayPicker({ value, onChange, className = '' }: BirthdayPick
       </div>
       <div>
         <CustomSelect
+          aria-label="Mes de cumpleaños"
           options={months}
-          value={months.find(m => m.value === monthStr) || null}
+          value={months.find((m) => m.value === monthStr) || null}
           onChange={(opt) => handleMonthChange(opt?.value || '')}
           placeholder="Mes"
           isSearchable={false}
@@ -84,8 +86,9 @@ export function BirthdayPicker({ value, onChange, className = '' }: BirthdayPick
       </div>
       <div>
         <CustomSelect
+          aria-label="Año de cumpleaños"
           options={years}
-          value={years.find(y => y.value === yearStr) || null}
+          value={years.find((y) => y.value === yearStr) || null}
           onChange={(opt) => handleYearChange(opt?.value || '')}
           placeholder="Año"
           isSearchable={true}

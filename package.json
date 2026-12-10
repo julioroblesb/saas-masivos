@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "npm@10.9.2",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.13.0"
   },
   "workspaces": [
     "apps/*"
@@ -16,6 +16,7 @@
     "test": "npm run test --workspace=web",
     "test:integration": "npm run test:integration --workspace=web",
     "test:e2e": "npm run test:e2e --workspace=web",
+    "test:ux": "npm run test:ux --workspace=web",
     "build": "npm run build --workspace=web",
     "db:coverage": "node scripts/check-schema-coverage.mjs",
     "db:validate": "node scripts/validate-migrations.mjs",

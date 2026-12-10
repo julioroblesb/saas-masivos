@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { normalizeSearch } from '@/lib/workspace-navigation';
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -91,9 +92,7 @@ export function AtencionesManager({
   const [services] = useState<AtencionService[]>(propServices);
   const [contacts] = useState<AtencionContact[]>(propContacts);
 
-  const [activeTab, setActiveTab] = useState<'activas' | 'proximas' | 'historial'>(
-    initialTab,
-  );
+  const [activeTab, setActiveTab] = useState<'activas' | 'proximas' | 'historial'>(initialTab);
   const [search, setSearch] = useState('');
   const pageSize = initialHistoryPageSize;
   const currentPage = initialHistoryPage;
@@ -311,7 +310,8 @@ export function AtencionesManager({
     let addedAmount = 0;
     if (pastOutcome.status === 'completado') {
       const compRes = await completeAndPayVisitAction(res.data.id, {
-        payment_method: pastOutcome.payment.mode === 'none' ? undefined : pastOutcome.payment.method,
+        payment_method:
+          pastOutcome.payment.mode === 'none' ? undefined : pastOutcome.payment.method,
         payment_date:
           pastOutcome.payment.mode === 'none'
             ? undefined
@@ -419,7 +419,10 @@ export function AtencionesManager({
       toast.error('Ingresa el número de operación.');
       return;
     }
-    if (draft.mode === 'partial' && (!completeForm.debt_due_date || draft.amount <= 0 || draft.amount >= remaining)) {
+    if (
+      draft.mode === 'partial' &&
+      (!completeForm.debt_due_date || draft.amount <= 0 || draft.amount >= remaining)
+    ) {
       toast.error('Para un abono parcial, ingresa un monto menor al saldo y una fecha límite.');
       return;
     }
@@ -441,8 +444,9 @@ export function AtencionesManager({
       toast.success('Atención completada y pago registrado');
       setIsCompleteModalOpen(false);
 
-      const serverTotalPaid =
-        Number(res.data?.total_paid ?? alreadyPaid + (draft.mode === 'none' ? 0 : draft.amount));
+      const serverTotalPaid = Number(
+        res.data?.total_paid ?? alreadyPaid + (draft.mode === 'none' ? 0 : draft.amount),
+      );
       const serverPaymentStatus =
         res.data?.payment_status || (serverTotalPaid >= total ? 'pagado' : 'parcial');
 
@@ -494,11 +498,7 @@ export function AtencionesManager({
     const res = await addPaymentAction(paymentVisit.id, {
       amount: paymentDraft.amount,
       payment_method: paymentDraft.method as
-        | 'efectivo'
-        | 'yape'
-        | 'plin'
-        | 'transferencia'
-        | 'tarjeta',
+        'efectivo' | 'yape' | 'plin' | 'transferencia' | 'tarjeta',
       payment_date: new Date(paymentDraft.paidAt).toISOString(),
       operation_reference: paymentDraft.operationReference || undefined,
     });
@@ -589,8 +589,8 @@ export function AtencionesManager({
     if (!search) return visits;
     return visits.filter(
       (v) =>
-        v.contact_name?.toLowerCase().includes(search.toLowerCase()) ||
-        v.service_name?.toLowerCase().includes(search.toLowerCase()) ||
+        normalizeSearch(v.contact_name || '').includes(normalizeSearch(search)) ||
+        normalizeSearch(v.service_name || '').includes(normalizeSearch(search)) ||
         v.contact_phone?.includes(search),
     );
   }, [search, visits]);
@@ -643,7 +643,9 @@ export function AtencionesManager({
         <div className="rounded-2xl border border-black-light bg-white p-3 dark:border-dark-light dark:bg-dark sm:p-4">
           <div className="flex justify-between items-start">
             <div className="flex flex-col space-y-1">
-              <p className="truncate text-xs font-semibold text-zinc-500 dark:text-zinc-400">En curso</p>
+              <p className="truncate text-xs font-semibold text-zinc-500 dark:text-zinc-400">
+                En curso
+              </p>
               <h2 className="mt-1 text-2xl font-bold tabular-nums text-black dark:text-white">
                 {visitCounts.active}
               </h2>
@@ -1002,10 +1004,10 @@ export function AtencionesManager({
                                 isCompletado && saldo > 0
                                   ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                                   : visit.status === 'completado'
-                                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                  : visit.status === 'cancelado'
-                                    ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                    : 'bg-zinc-500/10 text-zinc-500'
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : visit.status === 'cancelado'
+                                      ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                      : 'bg-zinc-500/10 text-zinc-500'
                               }`}
                             >
                               {isCompletado && saldo > 0
@@ -1073,10 +1075,10 @@ export function AtencionesManager({
                             isCompletado && saldo > 0
                               ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
                               : visit.status === 'completado'
-                              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              : visit.status === 'cancelado'
-                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
-                                : 'bg-zinc-500/10 text-zinc-500'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : visit.status === 'cancelado'
+                                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400'
+                                  : 'bg-zinc-500/10 text-zinc-500'
                           }`}
                         >
                           {isCompletado && saldo > 0
@@ -1497,7 +1499,11 @@ export function AtencionesManager({
                           ...current,
                           payment: event.target.checked
                             ? { ...current.payment, mode: 'none', amount: 0 }
-                            : createPaymentDraft(form.price_charged, 'full', new Date(form.scheduled_date)),
+                            : createPaymentDraft(
+                                form.price_charged,
+                                'full',
+                                new Date(form.scheduled_date),
+                              ),
                         }))
                       }
                       className="form-checkbox rounded text-primary"

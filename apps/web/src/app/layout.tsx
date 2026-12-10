@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import './workspace.css';
 import ProviderComponent from '@/components/layouts/provider-component';
 import { Providers } from '@/components/providers';
 
@@ -26,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
         <ProviderComponent>
           <Providers>{children}</Providers>

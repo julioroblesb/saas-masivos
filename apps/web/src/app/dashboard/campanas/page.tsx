@@ -3,9 +3,13 @@ import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { WhatsappConnection } from '@/modules/whatsapp/WhatsappConnection';
 
+export const metadata = { title: 'Campañas' };
+
 export default async function CampanasPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
     redirect('/login');

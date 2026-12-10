@@ -1,5 +1,8 @@
+import { SectionError } from '@/components/ui/section-error';
 import { getClientsMetrics } from './actions';
 import { ClientsTable, type ClientMetric } from './ClientsTable';
+
+export const metadata = { title: 'Clientes' };
 
 export const dynamic = 'force-dynamic';
 
@@ -14,20 +17,18 @@ export default async function ClientesPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-black-light dark:border-dark-light">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="type-page-title text-black dark:text-white">Base de datos de clientes</h1>
+          <h1 className="type-page-title text-black dark:text-white">Clientes</h1>
           <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-2">
-            Administra todos los contactos con los que has interactuado, visualiza su nivel de respuesta y filtra aquellos inactivos.
+            Conoce a tus clientes y encuentra el momento de volver a conectar.
           </p>
         </div>
       </div>
 
-      <div className="rounded-3xl bg-white dark:bg-dark border border-black-light dark:border-dark-light shadow-sm p-0 overflow-hidden">
+      <div className="workspace-panel overflow-hidden">
         {error ? (
-          <div className="p-8 text-center text-danger font-semibold">
-            {error}
-          </div>
+          <SectionError />
         ) : (
           <ClientsTable key={clientsDataVersion} initialClients={clients || []} />
         )}

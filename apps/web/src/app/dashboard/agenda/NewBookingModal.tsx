@@ -1,4 +1,6 @@
 'use client';
+import { useRef } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -46,14 +48,22 @@ interface StaffAvailability {
   visits: Pick<Tables<'spa_visits'>, 'duration_minutes' | 'status' | 'visit_date'>[];
 }
 
-export function NewBookingModal({ contacts, services, staffList, onClose, onSuccess }: NewBookingModalProps) {
+export function NewBookingModal({
+  contacts,
+  services,
+  staffList,
+  onClose,
+  onSuccess,
+}: NewBookingModalProps) {
   const [loading, setLoading] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(!loading, dialogRef, onClose);
   const [form, setForm] = useState({
     contact_id: '',
     service_id: '',
     staff_id: '',
     date: format(new Date(), 'yyyy-MM-dd'),
-    time: ''
+    time: '',
   });
 
   const [showNewPatient, setShowNewPatient] = useState(false);
@@ -62,7 +72,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
   // Filter staff by selected service
   const availableStaff = useMemo(() => {
     if (!form.service_id) return [];
-    return staffList.filter(s => s.isActive && (s.services || []).includes(form.service_id));
+    return staffList.filter((s) => s.isActive && (s.services || []).includes(form.service_id));
   }, [form.service_id, staffList]);
 
   const availabilityQuery = useQuery<StaffAvailability>({
@@ -85,15 +95,15 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
 
     const slots: string[] = [];
     const baseDate = parse(form.date, 'yyyy-MM-dd', new Date());
-    
+
     // Parse schedule times
     const schedStart = parse(availability.schedule.start_time, 'HH:mm:ss', baseDate);
     const schedEnd = parse(availability.schedule.end_time, 'HH:mm:ss', baseDate);
-    
+
     // Prepare blocks
     const parsedBlocks = availability.blocks.map((block) => ({
       start: parse(block.start_time, 'HH:mm:ss', baseDate),
-      end: parse(block.end_time, 'HH:mm:ss', baseDate)
+      end: parse(block.end_time, 'HH:mm:ss', baseDate),
     }));
 
     // Prepare visits
@@ -104,21 +114,24 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
     });
 
     const durationNeeded = 60; // Assuming 60 mins per service for now
-    
+
     let currentSlot = schedStart;
-    
-    while (isBefore(addMinutes(currentSlot, durationNeeded), schedEnd) || isEqual(addMinutes(currentSlot, durationNeeded), schedEnd)) {
+
+    while (
+      isBefore(addMinutes(currentSlot, durationNeeded), schedEnd) ||
+      isEqual(addMinutes(currentSlot, durationNeeded), schedEnd)
+    ) {
       const slotStart = currentSlot;
       const slotEnd = addMinutes(currentSlot, durationNeeded);
-      
+
       // Check collision with blocks
-      const collidesWithBlock = parsedBlocks.some((block) =>
-        (isBefore(slotStart, block.end) && isAfter(slotEnd, block.start))
+      const collidesWithBlock = parsedBlocks.some(
+        (block) => isBefore(slotStart, block.end) && isAfter(slotEnd, block.start),
       );
 
       // Check collision with visits
-      const collidesWithVisit = parsedVisits.some((visit) =>
-        (isBefore(slotStart, visit.end) && isAfter(slotEnd, visit.start))
+      const collidesWithVisit = parsedVisits.some(
+        (visit) => isBefore(slotStart, visit.end) && isAfter(slotEnd, visit.start),
       );
 
       // Check if slot is in the past if it's today
@@ -132,7 +145,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
       if (!collidesWithBlock && !collidesWithVisit && !isPast) {
         slots.push(format(slotStart, 'HH:mm'));
       }
-      
+
       // increment by 30 mins
       currentSlot = addMinutes(currentSlot, 30);
     }
@@ -151,7 +164,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
     }
 
     setLoading(true);
-    
+
     const visitDate = new Date(`${form.date}T${form.time}:00`);
 
     const result = await createVisitAction({
@@ -160,7 +173,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
       service_id: form.service_id,
       staff_id: form.staff_id,
       visit_date: visitDate.toISOString(),
-      duration_minutes: 60 // Default
+      duration_minutes: 60, // Default
     });
 
     setLoading(false);
@@ -173,7 +186,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
         text: 'La reserva se ha guardado correctamente en la agenda.',
         icon: 'success',
         timer: 2000,
-        showConfirmButton: false
+        showConfirmButton: false,
       });
       onSuccess(result.data);
     }
@@ -182,12 +195,12 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-300">
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="new-booking-title"
-        className="bg-white dark:bg-dark-light rounded-3xl shadow-2xl w-full max-w-2xl flex flex-col overflow-hidden border border-zinc-200 dark:border-zinc-800 animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
+        className="bg-white dark:bg-dark-light rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden border border-zinc-200 dark:border-zinc-800 animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
       >
-        
         {/* Header */}
         <div className="px-6 py-5 border-b border-zinc-100 dark:border-zinc-800 flex justify-between items-center bg-zinc-50/50 dark:bg-zinc-900/50">
           <div className="flex items-center gap-3">
@@ -195,25 +208,38 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="new-booking-title" className="text-xl font-bold text-zinc-900 dark:text-white">Nueva Cita</h2>
-              <p className="text-xs font-medium text-zinc-500 mt-0.5">Programa un servicio para un cliente</p>
+              <h2
+                id="new-booking-title"
+                className="text-xl font-bold text-zinc-900 dark:text-white"
+              >
+                Nueva Cita
+              </h2>
+              <p className="text-xs font-medium text-zinc-500 mt-0.5">
+                Programa un servicio para un cliente
+              </p>
             </div>
           </div>
-          <button type="button" aria-label="Cerrar nueva cita" onClick={onClose} className="p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors">
+          <button
+            type="button"
+            aria-label="Cerrar nueva cita"
+            onClick={onClose}
+            className="p-2 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors"
+          >
             <X className="w-5 h-5 text-zinc-500" />
           </button>
         </div>
 
         {/* Body */}
         <div className="p-6 overflow-y-auto max-h-[75vh] custom-scrollbar flex flex-col gap-6">
-          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Column */}
             <div className="space-y-5">
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-semibold block text-zinc-900 dark:text-white">Cliente *</label>
-                  <button 
+                  <label className="text-sm font-semibold block text-zinc-900 dark:text-white">
+                    Cliente *
+                  </label>
+                  <button
                     type="button"
                     onClick={() => setShowNewPatient(!showNewPatient)}
                     className="text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
@@ -221,30 +247,39 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                     {showNewPatient ? 'Seleccionar existente' : '+ Nuevo cliente'}
                   </button>
                 </div>
-                
+
                 {showNewPatient ? (
                   <div className="grid grid-cols-1 gap-3 p-4 bg-zinc-50 dark:bg-zinc-900/50 rounded-xl border border-zinc-200 dark:border-zinc-800">
-                    <input 
-                      type="text" 
-                      placeholder="Nombre completo *" 
+                    <input
+                      type="text"
+                      aria-label="Nombre del nuevo cliente"
+                      autoComplete="name"
+                      placeholder="Nombre completo *"
                       className="form-input text-sm rounded-lg border-zinc-300 dark:border-zinc-700 w-full"
                       value={newPatient.name}
-                      onChange={e => setNewPatient(p => ({ ...p, name: e.target.value }))}
+                      onChange={(e) => setNewPatient((p) => ({ ...p, name: e.target.value }))}
                     />
                     <div className="grid grid-cols-2 gap-3">
-                      <input 
-                        type="text" 
-                        placeholder="DNI (opcional)" 
+                      <input
+                        type="text"
+                        aria-label="Documento del nuevo cliente"
+                        inputMode="numeric"
+                        placeholder="DNI (opcional)"
                         className="form-input text-sm rounded-lg border-zinc-300 dark:border-zinc-700 w-full"
                         value={newPatient.document_number}
-                        onChange={e => setNewPatient(p => ({ ...p, document_number: e.target.value }))}
+                        onChange={(e) =>
+                          setNewPatient((p) => ({ ...p, document_number: e.target.value }))
+                        }
                       />
-                      <input 
-                        type="text" 
-                        placeholder="Teléfono (opcional)" 
+                      <input
+                        type="text"
+                        aria-label="Celular del nuevo cliente"
+                        inputMode="tel"
+                        autoComplete="tel-national"
+                        placeholder="Teléfono (opcional)"
                         className="form-input text-sm rounded-lg border-zinc-300 dark:border-zinc-700 w-full"
                         value={newPatient.phone}
-                        onChange={e => setNewPatient(p => ({ ...p, phone: e.target.value }))}
+                        onChange={(e) => setNewPatient((p) => ({ ...p, phone: e.target.value }))}
                       />
                     </div>
                   </div>
@@ -271,6 +306,7 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                     onChange={(option) =>
                       setForm({ ...form, contact_id: option ? option.value : '' })
                     }
+                    aria-label="Cliente"
                     placeholder="Selecciona o busca un cliente..."
                     isSearchable
                     isClearable
@@ -279,13 +315,23 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
               </div>
 
               <div>
-                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">Servicio *</label>
+                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">
+                  Servicio *
+                </label>
                 <CustomSelect
-                  options={services.map(s => ({
+                  aria-label="Servicio"
+                  options={services.map((s) => ({
                     value: s.id,
-                    label: s.name
+                    label: s.name,
                   }))}
-                  value={form.service_id ? { value: form.service_id, label: services.find(s => s.id === form.service_id)?.name || '' } : null}
+                  value={
+                    form.service_id
+                      ? {
+                          value: form.service_id,
+                          label: services.find((s) => s.id === form.service_id)?.name || '',
+                        }
+                      : null
+                  }
                   onChange={(option) => {
                     setForm({
                       ...form,
@@ -300,13 +346,23 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
               </div>
 
               <div>
-                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">Especialista *</label>
+                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">
+                  Especialista *
+                </label>
                 <CustomSelect
-                  options={availableStaff.map(s => ({
+                  aria-label="Especialista"
+                  options={availableStaff.map((s) => ({
                     value: s.id,
-                    label: s.name
+                    label: s.name,
                   }))}
-                  value={form.staff_id ? { value: form.staff_id, label: availableStaff.find(s => s.id === form.staff_id)?.name || '' } : null}
+                  value={
+                    form.staff_id
+                      ? {
+                          value: form.staff_id,
+                          label: availableStaff.find((s) => s.id === form.staff_id)?.name || '',
+                        }
+                      : null
+                  }
                   onChange={(option) =>
                     setForm({
                       ...form,
@@ -320,7 +376,8 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                 />
                 {form.service_id && availableStaff.length === 0 && (
                   <p className="text-xs text-danger mt-2 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" /> No hay especialistas activos para este servicio.
+                    <AlertCircle className="w-3 h-3" /> No hay especialistas activos para este
+                    servicio.
                   </p>
                 )}
               </div>
@@ -329,14 +386,17 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
             {/* Right Column */}
             <div className="space-y-5 bg-zinc-50 dark:bg-zinc-900/30 p-5 rounded-2xl border border-zinc-100 dark:border-zinc-800">
               <div>
-                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">Fecha *</label>
-                <CustomDatePicker 
+                <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white">
+                  Fecha *
+                </label>
+                <CustomDatePicker
+                  aria-label="Fecha de la cita"
                   value={form.date}
                   onChangeDate={(date) => setForm({ ...form, date, time: '' })}
                   placeholder="dd/mm/aaaa"
                   className="w-full form-input rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:ring-primary focus:border-primary"
                   options={{
-                    minDate: format(new Date(), 'yyyy-MM-dd')
+                    minDate: format(new Date(), 'yyyy-MM-dd'),
                   }}
                 />
               </div>
@@ -345,12 +405,12 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                 <label className="text-sm font-semibold mb-2 block text-zinc-900 dark:text-white flex items-center gap-2">
                   <Clock className="w-4 h-4 text-zinc-400" /> Horarios Disponibles *
                 </label>
-                
+
                 <div className="min-h-[150px]">
                   {!form.staff_id ? (
                     <div className="h-full flex flex-col items-center justify-center text-zinc-400 text-center text-sm py-8 border-2 border-dashed border-zinc-200 dark:border-zinc-700 rounded-xl">
                       <User className="w-6 h-6 mb-2 opacity-50" />
-                      Selecciona especialista y fecha <br/> para ver los horarios
+                      Selecciona especialista y fecha <br /> para ver los horarios
                     </div>
                   ) : availabilityQuery.isFetching ? (
                     <div className="h-full flex items-center justify-center text-sm text-zinc-500 py-8">
@@ -358,10 +418,14 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                       Buscando huecos...
                     </div>
                   ) : availabilityQuery.isError ? (
-                    <div className="h-full rounded-xl bg-danger/10 p-4 text-center text-sm font-medium text-danger" role="alert">
+                    <div
+                      className="h-full rounded-xl bg-danger/10 p-4 text-center text-sm font-medium text-danger"
+                      role="alert"
+                    >
                       {availabilityQuery.error.message}
                     </div>
-                  ) : availability && (!availability.schedule || !availability.schedule.is_working) ? (
+                  ) : availability &&
+                    (!availability.schedule || !availability.schedule.is_working) ? (
                     <div className="h-full flex items-center justify-center text-sm text-danger bg-danger/10 p-4 rounded-xl font-medium text-center">
                       La especialista no trabaja en este día de la semana.
                     </div>
@@ -371,14 +435,14 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
                     </div>
                   ) : (
                     <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                      {availableSlots.map(time => (
+                      {availableSlots.map((time) => (
                         <button
                           type="button"
                           key={time}
-                          onClick={() => setForm({...form, time})}
+                          onClick={() => setForm({ ...form, time })}
                           className={`py-2 px-1 text-sm font-medium rounded-xl border transition-all ${
-                            form.time === time 
-                              ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 scale-105' 
+                            form.time === time
+                              ? 'bg-primary text-white border-primary shadow-md shadow-primary/20 scale-105'
                               : 'bg-white dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-primary/50 hover:text-primary'
                           }`}
                         >
@@ -395,23 +459,24 @@ export function NewBookingModal({ contacts, services, staffList, onClose, onSucc
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/50 flex justify-end gap-3 shrink-0">
-           <button 
-             className="px-6 py-2.5 rounded-xl font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
-             onClick={onClose}
-             disabled={loading}
-           >
-             Cancelar
-           </button>
-           <button 
-             className="px-8 py-2.5 rounded-xl font-medium text-white bg-primary hover:bg-primary/90 shadow-md shadow-primary/20 transition-all flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
-             onClick={handleSubmit}
-             disabled={loading || !form.time}
-           >
-             {loading && <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>}
-             Confirmar Cita
-           </button>
+          <button
+            className="px-6 py-2.5 rounded-xl font-medium text-zinc-700 dark:text-zinc-300 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 transition-colors"
+            onClick={onClose}
+            disabled={loading}
+          >
+            Cancelar
+          </button>
+          <button
+            className="px-8 py-2.5 rounded-xl font-medium text-white bg-primary hover:bg-primary/90 shadow-md shadow-primary/20 transition-all flex items-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed"
+            onClick={handleSubmit}
+            disabled={loading || !form.time}
+          >
+            {loading && (
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            )}
+            Confirmar Cita
+          </button>
         </div>
-
       </div>
     </div>
   );

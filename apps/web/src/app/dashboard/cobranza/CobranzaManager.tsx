@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useCallback, useRef, useState, useTransition } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
+import { normalizeSearch } from '@/lib/workspace-navigation';
 import { Coins, Phone, Search, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
@@ -38,13 +40,18 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
   const [paymentVisit, setPaymentVisit] = useState<DebtVisit | null>(null);
   const [paymentDraft, setPaymentDraft] = useState<PaymentDraft>(() => createPaymentDraft(0));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const dialogRef = useRef<HTMLElement>(null);
+  const closePayment = useCallback(() => {
+    if (!isSubmitting) setPaymentVisit(null);
+  }, [isSubmitting]);
+  useModalFocus(Boolean(paymentVisit), dialogRef, closePayment);
 
-  const query = search.trim().toLowerCase();
+  const query = normalizeSearch(search);
   const filteredDebts = query
     ? localDebts.filter(
         (debt) =>
-          (debt.contact_name || '').toLowerCase().includes(query) ||
-          (debt.service_name || '').toLowerCase().includes(query) ||
+          normalizeSearch(debt.contact_name || '').includes(query) ||
+          normalizeSearch(debt.service_name || '').includes(query) ||
           (debt.contact_phone || '').includes(query),
       )
     : localDebts;
@@ -83,11 +90,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
     const res = await addPaymentAction(paymentVisit.id, {
       amount: paymentDraft.amount,
       payment_method: paymentDraft.method as
-        | 'efectivo'
-        | 'yape'
-        | 'plin'
-        | 'transferencia'
-        | 'tarjeta',
+        'efectivo' | 'yape' | 'plin' | 'transferencia' | 'tarjeta',
       payment_date: new Date(paymentDraft.paidAt).toISOString(),
       operation_reference: paymentDraft.operationReference || undefined,
     });
@@ -97,7 +100,9 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
       return;
     }
 
-    const serverTotalPaid = Number(res.data?.total_paid ?? paymentVisit.amount_paid + paymentDraft.amount);
+    const serverTotalPaid = Number(
+      res.data?.total_paid ?? paymentVisit.amount_paid + paymentDraft.amount,
+    );
     const newRemaining = Math.max(0, total - serverTotalPaid);
     setLocalDebts((current) =>
       newRemaining <= 0
@@ -130,9 +135,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
         >
           <div>
             <p className="text-sm font-medium text-zinc-500">Saldo por cobrar</p>
-            <p className="mt-1 text-2xl font-bold tabular-nums text-danger">
-              {money(totalDebt)}
-            </p>
+            <p className="mt-1 text-2xl font-bold tabular-nums text-danger">{money(totalDebt)}</p>
             <p className="mt-1 text-xs text-zinc-500">
               {filteredDebts.length}{' '}
               {filteredDebts.length === 1 ? 'atención pendiente' : 'atenciones pendientes'}
@@ -158,18 +161,40 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
       </div>
 
       {filteredDebts.length === 0 ? (
-        <p className="py-12 text-center text-zinc-500">No hay saldos pendientes.</p>
+        <div className="workspace-empty">
+          <Coins className="size-8 text-muted" aria-hidden="true" />
+          <h2 className="text-base">
+            {search ? 'No encontramos ese saldo' : 'Tus cobros están al día'}
+          </h2>
+          <p>
+            {search
+              ? 'Prueba con otro nombre, celular o servicio.'
+              : 'Los saldos pendientes de tus atenciones aparecerán aquí.'}
+          </p>
+          {search && (
+            <button type="button" className="btn btn-outline-primary" onClick={() => setSearch('')}>
+              Limpiar búsqueda
+            </button>
+          )}
+        </div>
       ) : (
         <>
           <div className="space-y-3 lg:hidden">
             {filteredDebts.map((debt) => {
               const pending = Math.max(0, (debt.price_charged ?? 0) - debt.amount_paid);
               return (
-                <article key={debt.id} className="rounded-2xl border border-black-light p-4 dark:border-dark-light">
+                <article
+                  key={debt.id}
+                  className="rounded-2xl border border-black-light p-4 dark:border-dark-light"
+                >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <h2 className="truncate font-bold text-black dark:text-white">{debt.contact_name || 'Sin nombre'}</h2>
-                      <p className="mt-1 truncate text-sm text-zinc-600 dark:text-zinc-300">{debt.service_name}</p>
+                      <h2 className="truncate font-bold text-black dark:text-white">
+                        {debt.contact_name || 'Sin nombre'}
+                      </h2>
+                      <p className="mt-1 truncate text-sm text-zinc-600 dark:text-zinc-300">
+                        {debt.service_name}
+                      </p>
                       <p className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
                         <Phone aria-hidden="true" className="h-3 w-3" /> +{debt.contact_phone}
                       </p>
@@ -177,13 +202,39 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
                     <strong className="shrink-0 tabular-nums text-danger">{money(pending)}</strong>
                   </div>
                   <dl className="mt-4 grid grid-cols-2 gap-3 border-y border-black-light py-3 text-xs dark:border-dark-light">
-                    <div><dt className="text-zinc-500">Atención</dt><dd className="mt-1 font-semibold">{formatBusinessDateTime(debt.scheduled_date || debt.visit_date)}</dd></div>
-                    <div><dt className="text-zinc-500">Fecha acordada</dt><dd className="mt-1 font-semibold">{debt.debt_due_date ? formatDateOnly(debt.debt_due_date) : 'Sin fecha'}</dd></div>
-                    <div><dt className="text-zinc-500">Total</dt><dd className="mt-1 font-semibold tabular-nums">{money(debt.price_charged ?? 0)}</dd></div>
-                    <div><dt className="text-zinc-500">Pagado</dt><dd className="mt-1 font-semibold tabular-nums text-emerald-600">{money(debt.amount_paid)}</dd></div>
+                    <div>
+                      <dt className="text-zinc-500">Atención</dt>
+                      <dd className="mt-1 font-semibold">
+                        {formatBusinessDateTime(debt.scheduled_date || debt.visit_date)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">Fecha acordada</dt>
+                      <dd className="mt-1 font-semibold">
+                        {debt.debt_due_date ? formatDateOnly(debt.debt_due_date) : 'Sin fecha'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">Total</dt>
+                      <dd className="mt-1 font-semibold tabular-nums">
+                        {money(debt.price_charged ?? 0)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-zinc-500">Pagado</dt>
+                      <dd className="mt-1 font-semibold tabular-nums text-emerald-600">
+                        {money(debt.amount_paid)}
+                      </dd>
+                    </div>
                   </dl>
-                  <div className="mt-2"><PaymentHistory payments={debt.payments} /></div>
-                  <button type="button" onClick={() => openPayment(debt)} className="btn btn-primary mt-3 min-h-11 w-full rounded-xl">
+                  <div className="mt-2">
+                    <PaymentHistory payments={debt.payments} />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => openPayment(debt)}
+                    className="btn btn-primary mt-3 min-h-11 w-full rounded-xl"
+                  >
                     Registrar pago
                   </button>
                 </article>
@@ -223,8 +274,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
                           {debt.service_name}
                         </p>
                         <p className="mt-1 text-sm text-zinc-500">
-                          Atención:{' '}
-                          {formatBusinessDateTime(debt.scheduled_date || debt.visit_date)}
+                          Atención: {formatBusinessDateTime(debt.scheduled_date || debt.visit_date)}
                         </p>
                       </td>
                       <td className="px-5 py-5 align-middle">
@@ -257,17 +307,60 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
       )}
 
       {paymentVisit && (
-        <div className="fixed inset-0 z-[999] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4" role="presentation">
-          <section role="dialog" aria-modal="true" aria-labelledby="payment-title" className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl dark:bg-dark sm:max-w-md sm:rounded-3xl">
+        <div
+          className="fixed inset-0 z-[999] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-4"
+          role="presentation"
+        >
+          <section
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-busy={isSubmitting}
+            aria-labelledby="payment-title"
+            className="max-h-[92dvh] w-full overflow-y-auto rounded-t-3xl bg-white shadow-2xl dark:bg-dark sm:max-w-md sm:rounded-3xl"
+          >
             <header className="sticky top-0 z-10 flex items-center justify-between border-b border-black-light bg-white px-5 py-4 dark:border-dark-light dark:bg-dark">
-              <div><h2 id="payment-title" className="text-xl font-bold">Registrar pago</h2><p className="mt-1 text-sm text-zinc-500">Saldo: {money((paymentVisit.price_charged ?? 0) - paymentVisit.amount_paid)}</p></div>
-              <button type="button" aria-label="Cerrar" onClick={() => setPaymentVisit(null)} className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-zinc-100 active:scale-95 dark:hover:bg-zinc-800"><X aria-hidden="true" className="h-5 w-5" /></button>
+              <div>
+                <h2 id="payment-title" className="text-xl font-bold">
+                  Registrar pago
+                </h2>
+                <p className="mt-1 text-sm text-zinc-500">
+                  Saldo: {money((paymentVisit.price_charged ?? 0) - paymentVisit.amount_paid)}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar"
+                disabled={isSubmitting}
+                onClick={closePayment}
+                className="grid min-h-11 min-w-11 place-items-center rounded-full hover:bg-zinc-100 active:scale-95 dark:hover:bg-zinc-800"
+              >
+                <X aria-hidden="true" className="h-5 w-5" />
+              </button>
             </header>
             <div className="space-y-5 p-5">
-              <PaymentCaptureFields draft={paymentDraft} onChange={setPaymentDraft} remaining={(paymentVisit.price_charged ?? 0) - paymentVisit.amount_paid} />
+              <PaymentCaptureFields
+                draft={paymentDraft}
+                onChange={setPaymentDraft}
+                remaining={(paymentVisit.price_charged ?? 0) - paymentVisit.amount_paid}
+              />
               <div className="flex gap-3 border-t border-black-light pt-4 dark:border-dark-light">
-                <button type="button" onClick={() => setPaymentVisit(null)} className="btn btn-outline-secondary min-h-11 flex-1 rounded-xl">Cancelar</button>
-                <button type="button" onClick={handleAddPayment} disabled={isSubmitting} className="btn btn-primary min-h-11 flex-1 rounded-xl">{isSubmitting ? 'Guardando…' : 'Guardar pago'}</button>
+                <button
+                  type="button"
+                  disabled={isSubmitting}
+                  onClick={closePayment}
+                  className="btn btn-outline-secondary min-h-11 flex-1 rounded-xl"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleAddPayment}
+                  disabled={isSubmitting}
+                  className="btn btn-primary min-h-11 flex-1 rounded-xl"
+                >
+                  {isSubmitting ? 'Guardando…' : 'Guardar pago'}
+                </button>
               </div>
             </div>
           </section>

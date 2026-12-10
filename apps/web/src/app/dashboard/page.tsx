@@ -2,10 +2,16 @@ import { createClient } from '@/utils/supabase/server';
 import { redirect } from 'next/navigation';
 import { WhatsappConnection } from '@/modules/whatsapp/WhatsappConnection';
 import { SpaDashboard } from '@/modules/dashboard/SpaDashboard';
+import Link from 'next/link';
+import { ArrowUpRight } from 'lucide-react';
+
+export const metadata = { title: 'Resumen' };
 
 export default async function DashboardPage() {
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
   if (!user) {
     redirect('/login');
@@ -24,8 +30,7 @@ export default async function DashboardPage() {
 
   // Obtener estado de conexión WA
   // Llamar a RPC function para stats del spa
-  const { data: spaStats, error: rpcError } = await supabase
-    .rpc('rpc_get_spa_dashboard');
+  const { data: spaStats, error: rpcError } = await supabase.rpc('rpc_get_spa_dashboard');
 
   let metrics = {
     clients_today: 0,
@@ -33,7 +38,7 @@ export default async function DashboardPage() {
     auto_messages_7d: 0,
     recovered_clients: 0,
     total_clients: 0,
-    pending_messages: 0
+    pending_messages: 0,
   };
   let recentActivity = [];
   let chartData = [];
@@ -53,24 +58,30 @@ export default async function DashboardPage() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="mb-8 flex items-center justify-between pb-6 border-b border-black-light dark:border-dark-light">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="type-page-title text-black dark:text-white">
-            Panel de Control
-          </h1>
+          <h1 className="type-page-title text-black dark:text-white">Tu negocio, de un vistazo</h1>
           <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-2">
-            Resumen de tu Negocio
+            Un buen día empieza con todo en orden. Aquí tienes tu resumen.
           </p>
         </div>
+        <Link href="/dashboard/agenda" className="btn btn-primary">
+          Abrir agenda <ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm font-medium capitalize text-muted">
+          {new Intl.DateTimeFormat('es-PE', {
+            timeZone: 'America/Lima',
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+          }).format(new Date())}
+        </p>
         <WhatsappConnection companyId={profile?.company_id} />
       </div>
-      
-      <SpaDashboard 
-        metrics={metrics} 
-        recentActivity={recentActivity} 
-        chartData={chartData} 
-      />
+
+      <SpaDashboard metrics={metrics} recentActivity={recentActivity} chartData={chartData} />
     </div>
   );
 }
-

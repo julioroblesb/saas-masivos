@@ -5,7 +5,7 @@ de WhatsApp para spas y salones.
 
 ## Requisitos
 
-- Node.js 20.19 o superior
+- Node.js 22.13 o superior (validación local también con Node.js 24)
 - npm 10.9.2
 - Un proyecto Supabase
 - Una instancia compatible de Evolution API
@@ -28,6 +28,17 @@ npm run typecheck
 npm test
 npm run build
 ```
+
+La experiencia de escritorio y móvil se verifica con datos ficticios y servicios
+aislados, sin acceder a Supabase ni enviar mensajes de WhatsApp reales:
+
+```bash
+npx playwright install chromium
+npm run test:ux
+```
+
+La suite comprueba navegación, búsqueda, filtros, formularios, foco de teclado y
+accesibilidad. Usa exclusivamente los puertos locales 3101 y 54330.
 
 `npm run check` ejecuta la validación principal completa.
 

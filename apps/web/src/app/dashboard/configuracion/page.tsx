@@ -109,8 +109,7 @@ export default function ConfiguracionPage() {
     } catch (error: unknown) {
       console.error('Error al guardar:', error);
       toast.error(
-        'Error al actualizar: ' +
-          (error instanceof Error ? error.message : 'Error desconocido'),
+        'Error al actualizar: ' + (error instanceof Error ? error.message : 'Error desconocido'),
       );
     } finally {
       setIsSaving(false);
@@ -126,12 +125,10 @@ export default function ConfiguracionPage() {
   }
 
   return (
-    <div className="p-8 max-w-4xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="mb-8 flex flex-col sm:flex-row items-center justify-between gap-4 pb-6 border-b border-black-light dark:border-dark-light">
+    <div className="max-w-5xl space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="workspace-page-heading">
         <div>
-          <h1 className="type-page-title text-black dark:text-white">
-            Configuración
-          </h1>
+          <h1 className="type-page-title text-black dark:text-white">Configuración</h1>
           <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-2">
             Gestiona la información y ajustes de tu organización.
           </p>
@@ -146,8 +143,7 @@ export default function ConfiguracionPage() {
           <div>
             <h2 className="text-lg font-semibold dark:text-white-light">Perfil de la Empresa</h2>
             <p className="text-sm text-white-dark">
-              Este nombre será usado para identificar a tu asistente en la plataforma (ej.
-              BuilderBot).
+              Este nombre identifica a tu negocio dentro de Renova.
             </p>
           </div>
         </div>

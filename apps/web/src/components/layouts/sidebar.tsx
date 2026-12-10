@@ -1,273 +1,146 @@
 'use client';
+
+import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
-import { toggleSidebar, resetToggleSidebar } from '@/store/themeConfigSlice';
-import { IRootState } from '@/store';
-import { useState, useEffect } from 'react';
-import IconCaretsDown from '@/components/icon/icon-carets-down';
-import IconMenuDashboard from '@/components/icon/menu/icon-menu-dashboard';
-import IconMenuUsers from '@/components/icon/menu/icon-menu-users';
-import IconMenuChat from '@/components/icon/menu/icon-menu-chat';
-import IconMenuCalendar from '@/components/icon/menu/icon-menu-calendar';
-import IconMenuDatatables from '@/components/icon/menu/icon-menu-datatables';
-import IconMenuApps from '@/components/icon/menu/icon-menu-apps';
-import IconSettings from '@/components/icon/icon-settings';
-import IconMinus from '@/components/icon/icon-minus';
-import IconInfoCircle from '@/components/icon/icon-info-circle';
 import { usePathname } from 'next/navigation';
-import { createClient } from '@/utils/supabase/client';
-import { Coins } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, X } from 'lucide-react';
+import { resetToggleSidebar } from '@/store/themeConfigSlice';
+import { IRootState } from '@/store';
+import { useWorkspace } from '@/hooks/queries/useWorkspace';
+import { useModalFocus } from '@/hooks/useModalFocus';
+import { adminNavigation, isCurrentRoute, workspaceNavigation } from '@/lib/workspace-navigation';
 import { BrandMark } from '@/components/brand/BrandMark';
 
-const sectionTitleClass =
-  'sidebar-section-title -mx-4 mb-1 mt-4 flex items-center px-7 py-2 text-xs font-semibold leading-4 tracking-wide text-muted dark:text-white-dark';
+function subscribeViewport(callback: () => void) {
+  const media = window.matchMedia('(max-width: 1023px)');
+  media.addEventListener('change', callback);
+  return () => media.removeEventListener('change', callback);
+}
 
-const Sidebar = () => {
+export default function Sidebar() {
   const dispatch = useDispatch();
   const pathname = usePathname();
-  const [role, setRole] = useState<string>('');
-  const [companyName, setCompanyName] = useState<string>('Renova CRM');
-  const semidark = useSelector((state: IRootState) => state.themeConfig.semidark);
-
+  const open = useSelector((state: IRootState) => state.themeConfig.sidebar);
+  const mobile = useSyncExternalStore(
+    subscribeViewport,
+    () => window.matchMedia('(max-width: 1023px)').matches,
+    () => false,
+  );
+  const { data: workspace, isPending, isError, refetch } = useWorkspace();
+  const panel = useRef<HTMLElement>(null);
+  const close = useCallback(() => {
+    dispatch(resetToggleSidebar());
+  }, [dispatch]);
+  useModalFocus(mobile && open, panel, close);
+  const navigation = workspace?.role === 'super_admin' ? adminNavigation : workspaceNavigation;
+  const groups = [...new Set(navigation.map((item) => item.group))];
   useEffect(() => {
-    const fetchRole = async () => {
-      const supabase = createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role, company_id')
-          .eq('id', user.id)
-          .single();
-        if (profile) {
-          setRole(profile.role);
-          if (profile.company_id) {
-            const { data: company } = await supabase
-              .from('companies')
-              .select('name')
-              .eq('id', profile.company_id)
-              .single();
-            if (company && company.name) {
-              setCompanyName(company.name);
-            }
-          }
-        }
-      }
-    };
-    fetchRole();
-  }, []);
-
-  useEffect(() => {
-    const activeLinks = document.querySelectorAll('.sidebar ul a.active');
-    activeLinks.forEach((element) => element.classList.remove('active'));
-    const selector = document.querySelector<HTMLAnchorElement>(
-      `.sidebar ul a[href="${CSS.escape(pathname)}"]`,
-    );
-    selector?.classList.add('active');
-    if (window.innerWidth < 1024) {
-      dispatch(resetToggleSidebar());
-    }
-  }, [dispatch, pathname]);
-
+    close();
+  }, [pathname, close]);
   return (
-    <div className={semidark ? 'dark' : ''}>
-      <nav
-        className={`sidebar fixed inset-y-0 bottom-0 top-0 z-50 h-[100dvh] max-h-[100dvh] w-[260px] overflow-hidden shadow-[5px_0_25px_0_rgba(94,92,154,0.1)] transition-transform duration-300 ease-out ${semidark ? 'text-white-dark' : ''}`}
+    <aside
+      ref={panel}
+      id="workspace-sidebar"
+      className={`workspace-sidebar ${open ? 'is-open' : ''}`}
+      role={mobile && open ? 'dialog' : undefined}
+      aria-modal={mobile && open ? true : undefined}
+      aria-label="Menú de navegación"
+      inert={mobile && !open}
+      tabIndex={-1}
+    >
+      <Link
+        href={workspace?.role === 'super_admin' ? '/admin' : '/dashboard'}
+        className="workspace-brand"
       >
-        <div className="flex h-full min-h-0 flex-col bg-white dark:bg-dark border-r border-black-light dark:border-dark-light">
-          <div className="flex shrink-0 items-center justify-between px-4 py-3">
-            <Link
-              href={role === 'super_admin' ? '/admin' : '/dashboard'}
-              className="main-logo flex shrink-0 items-center"
-            >
-              <BrandMark size={34} priority />
-              <span className="align-middle text-lg font-bold ltr:ml-2.5 rtl:mr-2.5 dark:text-white-light lg:inline transition duration-300 ease-out truncate w-[160px]">
-                {companyName}
-              </span>
-            </Link>
-
-            <button
-              type="button"
-              className="collapse-icon flex h-8 w-8 items-center rounded-full transition duration-300 hover:bg-gray-500/10 rtl:rotate-180 dark:text-white-light dark:hover:bg-dark-light/10"
-              onClick={() => dispatch(toggleSidebar())}
-            >
-              <IconCaretsDown className="m-auto rotate-90" />
+        <BrandMark size={34} priority />
+        <span>
+          <span className="block text-lg font-bold tracking-tight">
+            renova<span className="text-primary">.</span>
+          </span>
+          <span className="block text-xs font-medium text-muted">Tu negocio, en equilibrio</span>
+        </span>
+      </Link>
+      <button
+        type="button"
+        className="workspace-icon-button absolute right-3 top-5 lg:hidden"
+        onClick={close}
+        aria-label="Cerrar menú de navegación"
+      >
+        <X size={20} aria-hidden="true" />
+      </button>
+      <div className="mx-4 mb-3 rounded-xl border border-black-light bg-zinc-50 px-3 py-3 dark:border-dark-light dark:bg-zinc-900">
+        <p className="truncate text-sm font-semibold" title={workspace?.companyName}>
+          {workspace?.companyName ?? 'Tu espacio de trabajo'}
+        </p>
+        <p className="mt-0.5 text-xs text-muted">
+          {workspace?.role === 'super_admin'
+            ? 'Administración de la plataforma'
+            : 'Espacio de gestión'}
+        </p>
+      </div>
+      <nav
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4"
+        aria-label="Navegación principal"
+      >
+        {isPending ? (
+          <div className="space-y-3 p-3" role="status">
+            <span className="sr-only">Cargando navegación</span>
+            {Array.from({ length: 6 }, (_, index) => (
+              <div
+                key={index}
+                className="h-8 animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-900"
+              />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="p-3 text-sm">
+            <p>No pudimos cargar tu espacio.</p>
+            <button className="mt-2 text-primary underline" type="button" onClick={() => refetch()}>
+              Reintentar
             </button>
           </div>
-
-          <div className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain">
-            <ul className="relative space-y-0.5 p-4 py-0 pb-8 font-semibold">
-              {role === 'super_admin' && (
-                <>
-                  <h2 className={sectionTitleClass}>
-                    <IconMinus className="hidden h-5 w-4 flex-none" />
-                    <span>Administración</span>
-                  </h2>
-                  <li className="nav-item">
-                    <Link href="/admin" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuDashboard className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Panel Admin
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                </>
-              )}
-
-              {(role === 'tenant' || role === 'owner' || role === 'employee') && (
-                <>
-                  <h2 className={sectionTitleClass}>
-                    <IconMinus className="hidden h-5 w-4 flex-none" />
-                    <span>Inicio</span>
-                  </h2>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuDashboard className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Dashboard
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <h2 className={sectionTitleClass}>
-                    <IconMinus className="hidden h-5 w-4 flex-none" />
-                    <span>Gestión del negocio</span>
-                  </h2>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/agenda" className="nav-link nav-agenda group">
-                      <div className="flex items-center">
-                        <IconMenuCalendar className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Agenda & Citas
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/atenciones" className="nav-link nav-atenciones group">
-                      <div className="flex items-center">
-                        <IconMenuDatatables className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Atenciones (Historial)
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/trabajadoras" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuUsers className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Equipo
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/servicios" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuApps className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Servicios
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/clientes" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuUsers className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Clientes
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/cobranza" className="nav-link group">
-                      <div className="flex items-center">
-                        <Coins className="shrink-0 group-hover:!text-primary w-5 h-5 text-muted" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Cobranza
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <h2 className={sectionTitleClass}>
-                    <IconMinus className="hidden h-5 w-4 flex-none" />
-                    <span>Marketing</span>
-                  </h2>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/campanas" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconMenuChat className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Campañas
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/mensajeria" className="nav-link nav-mensajeria group">
-                      <div className="flex items-center">
-                        <IconMenuChat className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Mensajería
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <h2 className={sectionTitleClass}>
-                    <IconMinus className="hidden h-5 w-4 flex-none" />
-                    <span>Ajustes</span>
-                  </h2>
-
-                  <li className="nav-item">
-                    <Link href="/dashboard/configuracion" className="nav-link group">
-                      <div className="flex items-center">
-                        <IconSettings className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Configuración
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-
-                  <li className="nav-item mt-4">
-                    <Link href="/terminos" className="nav-link group" target="_blank">
-                      <div className="flex items-center">
-                        <IconInfoCircle className="shrink-0 group-hover:!text-primary" />
-                        <span className="text-ink ltr:pl-3 rtl:pr-3 dark:text-muted dark:group-hover:text-white-light">
-                          Términos y Políticas
-                        </span>
-                      </div>
-                    </Link>
-                  </li>
-                </>
-              )}
-            </ul>
-          </div>
-        </div>
+        ) : (
+          groups.map((group) => (
+            <div key={group} className="mt-4">
+              <p className="mb-2 px-3 text-xs font-semibold text-muted">{group}</p>
+              <ul className="space-y-1">
+                {navigation
+                  .filter((item) => item.group === group)
+                  .map((item) => {
+                    const active = isCurrentRoute(pathname, item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          className={`workspace-nav-link ${active ? 'is-current' : ''}`}
+                          aria-current={active ? 'page' : undefined}
+                          onClick={close}
+                        >
+                          <item.icon size={19} strokeWidth={1.7} aria-hidden="true" />
+                          <span className="flex-1">{item.label}</span>
+                          {active && <ChevronRight size={15} aria-hidden="true" />}
+                        </Link>
+                      </li>
+                    );
+                  })}
+              </ul>
+            </div>
+          ))
+        )}
       </nav>
-    </div>
+      <div className="mx-4 mb-4 border-t border-black-light pt-4 dark:border-dark-light">
+        <Link
+          href="/terminos"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 items-center justify-between rounded-lg px-2 text-xs text-muted hover:text-primary"
+        >
+          Términos y privacidad
+          <ArrowUpRight size={15} aria-hidden="true" />
+          <span className="sr-only"> (se abre en otra pestaña)</span>
+        </Link>
+      </div>
+    </aside>
   );
-};
-
-export default Sidebar;
+}

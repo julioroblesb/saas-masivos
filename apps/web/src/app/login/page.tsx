@@ -3,155 +3,236 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import {
+  ArrowRight,
+  CalendarDays,
+  Check,
+  Eye,
+  EyeOff,
+  Loader2,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
-import { Lock, Mail, Loader2, LogIn, CheckCircle2 } from 'lucide-react';
-import { toast } from 'react-hot-toast';
 import { BrandMark } from '@/components/brand/BrandMark';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [visible, setVisible] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const router = useRouter();
-  const supabase = createClient();
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleLogin = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (loading) return;
+    setError('');
     setLoading(true);
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      toast.error(error.message.includes('Invalid login credentials') ? 'Correo o contraseña incorrectos.' : error.message);
+    try {
+      const { error: authError } = await createClient().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (authError) {
+        setError(
+          authError.message.includes('Invalid login credentials')
+            ? 'El correo o la contraseña no coinciden. Revisa tus datos e inténtalo de nuevo.'
+            : authError.message.includes('Email not confirmed')
+              ? 'Confirma tu correo para entrar. Revisa también la carpeta de spam.'
+              : 'No pudimos iniciar sesión. Comprueba tu conexión y vuelve a intentarlo.',
+        );
+        setLoading(false);
+        return;
+      }
+      router.push('/dashboard');
+      router.refresh();
+    } catch {
+      setError('No pudimos conectar. Revisa tu conexión a internet y vuelve a intentarlo.');
       setLoading(false);
-      return;
     }
-
-    toast.success('Inicio de sesión exitoso');
-    router.push('/dashboard');
-    router.refresh();
   };
-
   return (
-    <div className="min-h-[100dvh] flex flex-col md:flex-row bg-zinc-50 dark:bg-dark font-sans">
-      
-      {/* Brand Side - Hidden on small screens */}
-      <div className="hidden md:flex md:w-1/2 lg:w-3/5 bg-primary relative items-center justify-center p-12 overflow-hidden">
-        {/* Abstract shapes / Glow */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden opacity-20 pointer-events-none">
-          <div className="absolute -top-[20%] -left-[10%] w-[70%] h-[70%] rounded-full bg-white blur-[120px] mix-blend-overlay"></div>
-          <div className="absolute bottom-[10%] -right-[10%] w-[60%] h-[60%] rounded-full bg-black blur-[100px] mix-blend-overlay"></div>
-        </div>
-
-        <div className="relative z-10 w-full max-w-lg text-white">
-          <div className="mb-8">
-            <div className="flex items-center gap-4 mb-6">
-              <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/95">
-                <BrandMark size={54} priority />
-              </span>
-              <div className="text-white font-extrabold text-2xl tracking-widest uppercase">
-                Renova CRM
+    <main className="grid min-h-[100dvh] bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 lg:grid-cols-2">
+      <section
+        className="relative hidden flex-col justify-between bg-[#151517] p-12 text-white lg:flex xl:p-16"
+        aria-label="Renova CRM"
+      >
+        <Link href="/" className="flex w-fit items-center gap-3">
+          <span className="rounded-xl bg-white p-2">
+            <BrandMark size={32} priority />
+          </span>
+          <span className="text-2xl font-bold tracking-tight">
+            renova<span className="text-rose-400">.</span>
+          </span>
+        </Link>
+        <div className="my-12 max-w-lg">
+          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs text-zinc-300">
+            <span className="size-1.5 rounded-full bg-rose-400" />
+            Hecho para cuidar tu negocio
+          </span>
+          <h2 className="text-4xl font-semibold tracking-tight">
+            Más tiempo para tus clientes.
+            <br />
+            <span className="text-rose-300">Más calma para ti.</span>
+          </h2>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-zinc-300">
+            Tu agenda, tu equipo y cada detalle de tus clientes, en un mismo espacio.
+          </p>
+          <div className="mt-10 space-y-5">
+            {[
+              { icon: CalendarDays, text: 'Una agenda organizada, sin cruces.' },
+              { icon: Users, text: 'El historial de cada cliente, a mano.' },
+              { icon: Check, text: 'Atenciones y cobros bajo control.' },
+            ].map((item) => (
+              <div key={item.text} className="flex items-center gap-3 text-sm text-zinc-200">
+                <item.icon size={19} className="text-rose-300" aria-hidden="true" />
+                {item.text}
               </div>
-            </div>
-            <h1 className="text-5xl lg:text-6xl font-bold tracking-tight mb-6" style={{ textWrap: 'balance' }}>
-              Renueva la relación con tus clientes.
-            </h1>
-            <p className="text-white/80 text-lg max-w-md leading-relaxed" style={{ textWrap: 'pretty' }}>
-              Centraliza la gestión de tus clientes, reservas y operaciones en una sola plataforma diseñada para negocios de alto rendimiento.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center gap-3 text-white/90">
-              <CheckCircle2 className="text-white/60" size={20} />
-              <span>Gestión integral de clientes y reservas</span>
-            </div>
-            <div className="flex items-center gap-3 text-white/90">
-              <CheckCircle2 className="text-white/60" size={20} />
-              <span>Fidelización y comunicación inteligente</span>
-            </div>
-            <div className="flex items-center gap-3 text-white/90">
-              <CheckCircle2 className="text-white/60" size={20} />
-              <span>Analíticas y control financiero en tiempo real</span>
-            </div>
+            ))}
           </div>
         </div>
-      </div>
-
-      {/* Form Side */}
-      <div className="w-full md:w-1/2 lg:w-2/5 flex items-center justify-center p-6 sm:p-12 relative bg-white dark:bg-zinc-900">
-        <div className="w-full max-w-[400px]">
-          <div className="mb-10 text-center flex flex-col items-center md:hidden">
-            <BrandMark className="mb-4" size={52} priority />
-            <h2 className="type-page-title mb-2 text-black dark:text-white">Iniciar sesión</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm">Ingresa para continuar a tu panel</p>
-          </div>
-
-          <div className="hidden md:block mb-10">
-            <h2 className="type-page-title mb-2 text-black dark:text-white">Iniciar sesión</h2>
-            <p className="text-zinc-500 dark:text-zinc-400 text-sm">Ingresa tus credenciales para acceder</p>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-6">
-            <div className="space-y-1.5">
-              <label htmlFor="email" className="block text-sm font-semibold text-black dark:text-white">Correo Electrónico</label>
+        <p className="text-xs text-zinc-400">Renova CRM · Gestión para spas y salones.</p>
+      </section>
+      <section className="flex flex-col items-center justify-center px-6 py-10 sm:px-12">
+        <div className="w-full max-w-sm">
+          <Link href="/" className="mb-12 flex w-fit items-center gap-2 lg:hidden">
+            <BrandMark size={34} priority />
+            <span className="text-xl font-bold tracking-tight">
+              renova<span className="text-primary">.</span>
+            </span>
+          </Link>
+          <h1 className="text-3xl font-semibold tracking-tight">Qué bueno tenerte de vuelta</h1>
+          <p className="mt-3 text-base text-zinc-600 dark:text-zinc-400">
+            Inicia sesión para continuar con tu negocio.
+          </p>
+          <form onSubmit={handleLogin} className="mt-8 space-y-5" aria-busy={loading}>
+            {error && (
+              <div
+                id="login-error"
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200"
+              >
+                {error}
+              </div>
+            )}
+            <div>
+              <label htmlFor="email" className="mb-2 block text-sm font-semibold">
+                Correo Electrónico
+              </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+                <Mail
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-3.5 text-zinc-400"
+                  aria-hidden="true"
+                />
                 <input
                   id="email"
+                  name="email"
                   type="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-zinc-50 dark:bg-dark border border-black-light dark:border-dark-light rounded-xl text-black dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all shadow-sm"
-                  placeholder="usuario@ejemplo.com"
+                  onChange={(event) => setEmail(event.target.value)}
+                  className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white py-3 pl-11 pr-4 text-base outline-none transition-shadow focus:border-primary focus:ring-3 focus:ring-primary/10 dark:border-zinc-700 dark:bg-zinc-900"
+                  placeholder="tu@negocio.com"
                   required
                   disabled={loading}
+                  aria-describedby={error ? 'login-error' : undefined}
                 />
               </div>
             </div>
-            
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <label htmlFor="password" className="block text-sm font-semibold text-black dark:text-white">Contraseña</label>
-                <Link href="/recuperar-password" className="text-xs font-medium text-primary hover:underline">
+            <div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <label htmlFor="password" className="text-sm font-semibold">
+                  Contraseña
+                </label>
+                <Link
+                  href="/recuperar-password"
+                  className="py-1 text-sm font-medium text-primary hover:underline"
+                >
                   ¿Olvidaste tu contraseña?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+                <LockKeyhole
+                  size={18}
+                  className="pointer-events-none absolute left-3.5 top-3.5 text-zinc-400"
+                  aria-hidden="true"
+                />
                 <input
                   id="password"
-                  type="password"
+                  name="password"
+                  type={visible ? 'text' : 'password'}
+                  autoComplete="current-password"
                   value={password}
-                  onChange={e => setPassword(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-zinc-50 dark:bg-dark border border-black-light dark:border-dark-light rounded-xl text-black dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary transition-all shadow-sm"
-                  placeholder="••••••••"
+                  onChange={(event) => setPassword(event.target.value)}
+                  onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                  onKeyDown={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                  className="min-h-12 w-full rounded-xl border border-zinc-300 bg-white py-3 pl-11 pr-12 text-base outline-none transition-shadow focus:border-primary focus:ring-3 focus:ring-primary/10 dark:border-zinc-700 dark:bg-zinc-900"
+                  placeholder="Tu contraseña"
                   required
                   disabled={loading}
+                  aria-describedby={capsLock ? 'caps-lock-hint' : undefined}
                 />
+                <button
+                  type="button"
+                  className="absolute right-1 top-1 flex size-10 items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                  onClick={() => setVisible((value) => !value)}
+                  aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={visible}
+                  disabled={loading}
+                >
+                  {visible ? (
+                    <EyeOff size={19} aria-hidden="true" />
+                  ) : (
+                    <Eye size={19} aria-hidden="true" />
+                  )}
+                </button>
               </div>
+              {capsLock && (
+                <p
+                  id="caps-lock-hint"
+                  role="status"
+                  className="mt-2 text-sm text-amber-700 dark:text-amber-300"
+                >
+                  La tecla de mayúsculas está activada.
+                </p>
+              )}
             </div>
-            
             <button
               type="submit"
-              disabled={loading || !email || !password}
-              className={`w-full flex items-center justify-center gap-2 py-3.5 mt-4 rounded-xl font-semibold bg-primary text-white transition-all hover:bg-primary/90 active:scale-[0.98] ${
-                (loading || !email || !password) ? 'opacity-70 cursor-not-allowed' : 'shadow-lg shadow-primary/25'
-              }`}
+              disabled={loading || !email.trim() || !password}
+              className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? (
-                <><Loader2 size={18} className="animate-spin" /> Procesando...</>
+                <>
+                  <Loader2 size={18} className="animate-spin" aria-hidden="true" />
+                  Abriendo tu espacio…
+                </>
               ) : (
-                <>Acceder al Panel <LogIn size={18} /></>
+                <>
+                  Acceder al Panel
+                  <ArrowRight size={18} aria-hidden="true" />
+                </>
               )}
             </button>
           </form>
-          
+          <p className="mt-6 flex items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <ShieldCheck size={15} aria-hidden="true" />
+            Acceso privado para ti y tu equipo.
+          </p>
+          <div className="mt-10 border-t border-zinc-200 pt-6 text-center text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
+            ¿Aún no conoces Renova?{' '}
+            <Link href="/demo" className="font-semibold text-primary hover:underline">
+              Explorar la demo
+            </Link>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

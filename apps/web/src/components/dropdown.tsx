@@ -50,6 +50,33 @@ const Dropdown = forwardRef<DropdownHandle, DropdownProps>(function Dropdown(
   }, [popperElement, referenceElement]);
 
   useImperativeHandle(forwardedRef, () => ({ close: () => setVisible(false) }), []);
+  useEffect(() => {
+    if (!visible) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setVisible(false);
+        referenceElement?.focus();
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+      const items = Array.from(
+        popperElement?.querySelectorAll<HTMLElement>(
+          'a[href],button:not([disabled]),[role="menuitem"]',
+        ) ?? [],
+      );
+      if (!items.length) return;
+      event.preventDefault();
+      const current = items.indexOf(document.activeElement as HTMLElement);
+      const next =
+        event.key === 'Home'
+          ? 0
+          : event.key === 'End'
+            ? items.length - 1
+            : (current + (event.key === 'ArrowUp' ? -1 : 1) + items.length) % items.length;
+      items[next]?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [visible, popperElement, referenceElement]);
 
   const closeAfterSelection = (event: ReactMouseEvent<HTMLDivElement>) => {
     if ((event.target as HTMLElement).closest('a,button,[role="menuitem"]')) setVisible(false);

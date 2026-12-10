@@ -1,15 +1,9 @@
 'use client';
+import { useRef } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
 
 import React, { useState } from 'react';
-import {
-  X,
-  User,
-  Phone,
-  Sparkles,
-  Banknote,
-  Calendar as CalendarIcon,
-  Tag,
-} from 'lucide-react';
+import { X, User, Phone, Sparkles, Banknote, Calendar as CalendarIcon, Tag } from 'lucide-react';
 import { formatBusinessDateTime, formatBusinessDateLabel } from '@/lib/business-date';
 import type { AgendaVisit, AtencionStaff } from '../atenciones/types';
 import { ClientProfileModal } from '@/components/clients/ClientProfileModal';
@@ -23,6 +17,8 @@ interface VisitDetailsModalProps {
 
 export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsModalProps) {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(!isProfileModalOpen, dialogRef, onClose);
 
   if (!visit) return null;
 
@@ -51,6 +47,7 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
     <>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 z-[70]">
         <div
+          ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="visit-details-title"
@@ -79,7 +76,10 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
             <div className="pt-12 p-6 space-y-6">
               <div>
                 <div className="flex items-center gap-3 mb-1">
-                  <h2 id="visit-details-title" className="text-2xl font-bold text-zinc-900 dark:text-white">
+                  <h2
+                    id="visit-details-title"
+                    className="text-2xl font-bold text-zinc-900 dark:text-white"
+                  >
                     {contact ? (
                       <ClientProfileInteractiveName client={contact} />
                     ) : (
@@ -129,7 +129,9 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
                 <div className="flex items-start gap-3 p-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 rounded-lg transition-colors">
                   <Tag className="w-5 h-5 text-zinc-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Servicio</p>
+                    <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                      Servicio
+                    </p>
                     <p className="font-medium text-zinc-900 dark:text-zinc-100">
                       {service?.name || 'Servicio General'}
                     </p>
@@ -139,7 +141,9 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
                 <div className="flex items-start gap-3 p-2 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 rounded-lg transition-colors">
                   <Banknote className="w-5 h-5 text-zinc-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Pago</p>
+                    <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+                      Pago
+                    </p>
                     <p className="font-medium text-zinc-900 dark:text-zinc-100 capitalize flex items-center gap-2">
                       {visit.payment_status}
                       {visit.price_charged ? (

@@ -1,11 +1,29 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
+import { CatalogToolbar } from '@/components/ui/catalog-toolbar';
+import { normalizeSearch } from '@/lib/workspace-navigation';
+import { SectionError } from '@/components/ui/section-error';
 import Image from 'next/image';
 import { useQuery } from '@tanstack/react-query';
 import { createClient } from '@/utils/supabase/client';
 import { SpaService } from '@/types/spa';
-import { Plus, Edit2, Archive, Loader2, Scissors, Image as ImageIcon, XCircle, Tag, FileText, Coins, Percent, Clock, HeartPulse } from 'lucide-react';
+import {
+  Plus,
+  Edit2,
+  Archive,
+  Loader2,
+  Scissors,
+  Image as ImageIcon,
+  XCircle,
+  Tag,
+  FileText,
+  Coins,
+  Percent,
+  Clock,
+  HeartPulse,
+} from 'lucide-react';
 import { toast } from 'react-hot-toast';
 
 function errorMessage(error: unknown): string {
@@ -18,14 +36,26 @@ export default function SpaServicesPage() {
   const [editingService, setEditingService] = useState<Partial<SpaService> | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [search, setSearch] = useState('');
+  const modalRef = useRef<HTMLDivElement>(null);
+  const closeModal = useCallback(() => {
+    if (!isSaving && !uploadingImage) setIsModalOpen(false);
+  }, [isSaving, uploadingImage]);
+  useModalFocus(isModalOpen, modalRef, closeModal);
 
   const servicesQuery = useQuery({
     queryKey: ['spa-services'],
     queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) throw new Error('No autorizado');
-      
-      const { data: profile } = await supabase.from('profiles').select('company_id').eq('id', user.id).single();
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('company_id')
+        .eq('id', user.id)
+        .single();
       if (!profile?.company_id) throw new Error('Empresa no encontrada');
       const { data, error } = await supabase
         .from('spa_services')
@@ -40,6 +70,9 @@ export default function SpaServicesPage() {
   const companyId = servicesQuery.data?.companyId || '';
   const services = servicesQuery.data?.services || [];
   const isLoading = servicesQuery.isPending;
+  const visibleItems = services.filter((item) =>
+    normalizeSearch(`${item.name} ${item.description || ''}`).includes(normalizeSearch(search)),
+  );
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -49,18 +82,18 @@ export default function SpaServicesPage() {
     try {
       const fileExt = file.name.split('.').pop();
       const fileName = `${companyId}/${Math.random().toString(36).substring(2)}.${fileExt}`;
-      
+
       const { error: uploadError } = await supabase.storage
         .from('spa-media')
         .upload(fileName, file);
 
       if (uploadError) throw uploadError;
 
-      const { data: { publicUrl } } = supabase.storage
-        .from('spa-media')
-        .getPublicUrl(fileName);
+      const {
+        data: { publicUrl },
+      } = supabase.storage.from('spa-media').getPublicUrl(fileName);
 
-      setEditingService(prev => prev ? { ...prev, care_image_url: publicUrl } : null);
+      setEditingService((prev) => (prev ? { ...prev, care_image_url: publicUrl } : null));
       toast.success('Imagen subida correctamente');
     } catch (error: unknown) {
       console.error('Error subiendo imagen:', error);
@@ -91,17 +124,16 @@ export default function SpaServicesPage() {
             care_instructions: editingService.care_instructions,
             care_image_url: editingService.care_image_url,
             is_active: editingService.is_active ?? true,
-            updated_at: new Date().toISOString()
+            updated_at: new Date().toISOString(),
           })
           .eq('id', editingService.id);
-        
+
         if (error) throw error;
         toast.success('Servicio actualizado');
       } else {
         // Create
-        const { error } = await supabase
-          .from('spa_services')
-          .insert([{
+        const { error } = await supabase.from('spa_services').insert([
+          {
             company_id: companyId,
             name: editingService.name,
             description: editingService.description,
@@ -110,13 +142,14 @@ export default function SpaServicesPage() {
             duration_days: editingService.duration_days || 0,
             care_instructions: editingService.care_instructions,
             care_image_url: editingService.care_image_url,
-            is_active: true
-          }]);
-          
+            is_active: true,
+          },
+        ]);
+
         if (error) throw error;
         toast.success('Servicio creado');
       }
-      
+
       setIsModalOpen(false);
       await servicesQuery.refetch();
     } catch (error: unknown) {
@@ -152,26 +185,23 @@ export default function SpaServicesPage() {
   };
 
   if (isLoading) {
-    return <div className="flex justify-center p-12"><Loader2 className="w-8 h-8 animate-spin text-primary" /></div>;
-  }
-
-  if (servicesQuery.isError) {
     return (
-      <div className="rounded-2xl border border-danger/20 bg-danger/5 p-6" role="alert">
-        <p className="text-danger">{servicesQuery.error.message}</p>
-        <button type="button" className="btn btn-outline-danger mt-4" onClick={() => servicesQuery.refetch()}>
-          Reintentar
-        </button>
+      <div className="flex justify-center p-12">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
       </div>
     );
   }
 
+  if (servicesQuery.isError) {
+    return <SectionError onRetry={() => servicesQuery.refetch()} />;
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-6 border-b border-black-light dark:border-dark-light">
+      <div className="workspace-page-heading">
         <div>
           <h1 className="type-page-title flex items-center gap-3 text-black dark:text-white">
-            <Scissors className="w-8 h-8 text-primary" /> Servicios del Negocio
+            <Scissors className="w-8 h-8 text-primary" /> Servicios
           </h1>
           <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mt-2">
             Administra tu catálogo de servicios, precios e instrucciones de cuidado post-servicio.
@@ -182,20 +212,39 @@ export default function SpaServicesPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 gap-y-6">
-        {services.length === 0 ? (
+      <CatalogToolbar
+        label="Buscar servicios"
+        value={search}
+        onChange={setSearch}
+        count={visibleItems.length}
+      />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {visibleItems.length === 0 ? (
           <div className="col-span-full rounded-3xl bg-white/50 dark:bg-dark/50 text-center py-20">
             <Scissors className="w-12 h-12 mx-auto text-zinc-300 dark:text-zinc-600 mb-6 opacity-50" />
-            <p className="text-zinc-500 dark:text-zinc-400 text-lg font-medium">El catálogo está vacío.</p>
+            <p className="text-zinc-500 dark:text-zinc-400 text-lg font-medium">
+              {search ? 'No encontramos coincidencias.' : 'Tu catálogo empieza aquí.'}
+            </p>
+            <button
+              type="button"
+              className="btn btn-primary mx-auto mt-5"
+              onClick={search ? () => setSearch('') : openNew}
+            >
+              {search ? 'Limpiar búsqueda' : 'Crear mi primer servicio'}
+            </button>
           </div>
         ) : (
-          services.map(service => (
-            <div key={service.id} className="group relative flex flex-col p-3 rounded-2xl border border-black-light/30 dark:border-dark-dark-light bg-white/40 dark:bg-dark-light/10 hover:border-black-light/60 dark:hover:border-dark-light transition-colors min-h-[140px]">
-              
+          visibleItems.map((service) => (
+            <div
+              key={service.id}
+              className="group relative flex flex-col p-3 rounded-2xl border border-black-light/30 dark:border-dark-dark-light bg-white/40 dark:bg-dark-light/10 hover:border-black-light/60 dark:hover:border-dark-light transition-colors min-h-[140px]"
+            >
               {/* Top Section: Title & Actions overlay */}
               <div className="flex justify-between items-start gap-2 mb-2">
-                <h3 className="text-sm font-bold tracking-tight text-black dark:text-white leading-tight group-hover:text-primary transition-colors flex-1">{service.name}</h3>
-                
+                <h3 className="text-base font-semibold tracking-tight text-black dark:text-white leading-snug group-hover:text-primary transition-colors flex-1">
+                  {service.name}
+                </h3>
+
                 <div className="flex flex-row gap-1.5 shrink-0">
                   <button
                     type="button"
@@ -220,33 +269,36 @@ export default function SpaServicesPage() {
 
               {!service.is_active && (
                 <div className="mb-2">
-                  <span className="px-2 py-0.5 rounded-full border border-danger/30 text-danger text-xs font-bold uppercase tracking-widest inline-block">Inactivo</span>
+                  <span className="px-2 py-0.5 rounded-full border border-danger/30 text-danger text-xs font-bold uppercase tracking-widest inline-block">
+                    Inactivo
+                  </span>
                 </div>
               )}
-              
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 font-medium leading-relaxed mb-4 flex-1">
+
+              <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-3 font-medium leading-relaxed mb-4 flex-1">
                 {service.description || 'Sin descripción detallada.'}
               </p>
-              
+
               {/* Bottom Section: Price & Follow-up */}
               <div className="mt-auto flex flex-col gap-1 border-t border-black-light/20 dark:border-dark-light/30 pt-2">
-                 <div className="flex items-baseline gap-1">
-                   <span className="text-xs font-semibold text-zinc-400">S/</span>
-                   <span className="text-lg font-bold tracking-tight text-black dark:text-white">{service.price}</span>
-                   {service.promo_price && (
-                      <span className="ml-auto text-xs font-bold text-success flex items-center gap-1">
-                         <Tag className="w-2.5 h-2.5" /> Promo S/{service.promo_price}
-                      </span>
-                   )}
-                 </div>
-                 
-                 {service.duration_days > 0 && (
-                    <div className="flex items-center gap-1 text-xs text-zinc-400 font-medium">
-                       <Clock className="w-2.5 h-2.5" /> Seg. a los {service.duration_days} días
-                    </div>
-                 )}
-              </div>
+                <div className="flex items-baseline gap-1">
+                  <span className="text-xs font-semibold text-zinc-400">S/</span>
+                  <span className="text-lg font-bold tracking-tight text-black dark:text-white">
+                    {service.price}
+                  </span>
+                  {service.promo_price && (
+                    <span className="ml-auto text-xs font-bold text-success flex items-center gap-1">
+                      <Tag className="w-2.5 h-2.5" /> Promo S/{service.promo_price}
+                    </span>
+                  )}
+                </div>
 
+                {service.duration_days > 0 && (
+                  <div className="flex items-center gap-1 text-xs text-zinc-400 font-medium">
+                    <Clock className="w-2.5 h-2.5" /> Seg. a los {service.duration_days} días
+                  </div>
+                )}
+              </div>
             </div>
           ))
         )}
@@ -255,78 +307,112 @@ export default function SpaServicesPage() {
       {/* Modal - Nuevo / Editar Servicio */}
       {isModalOpen && (
         <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] overflow-y-auto">
-          <div role="dialog" aria-modal="true" aria-labelledby="service-modal-title" className="bg-white dark:bg-dark border border-black-light dark:border-dark-light rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] my-auto">
+          <div
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="service-modal-title"
+            className="bg-white dark:bg-dark border border-black-light dark:border-dark-light rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] my-auto"
+          >
             <div className="flex items-center justify-between p-6 border-b border-black-light dark:border-dark-light">
-              <h3 id="service-modal-title" className="text-2xl font-semibold tracking-tight text-black dark:text-white flex items-center gap-3">
+              <h3
+                id="service-modal-title"
+                className="text-2xl font-semibold tracking-tight text-black dark:text-white flex items-center gap-3"
+              >
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                  {editingService?.id ? <Edit2 className="w-5 h-5 text-primary" /> : <Plus className="w-5 h-5 text-primary" />}
+                  {editingService?.id ? (
+                    <Edit2 className="w-5 h-5 text-primary" />
+                  ) : (
+                    <Plus className="w-5 h-5 text-primary" />
+                  )}
                 </div>
                 {editingService?.id ? 'Editar Servicio' : 'Nuevo Servicio'}
               </h3>
-              <button 
+              <button
                 type="button"
                 aria-label="Cerrar formulario de servicio"
                 className="min-h-[44px] min-w-[44px] text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition-colors bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
-          
+
             <div className="p-6 max-h-[65vh] overflow-y-auto">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-3 col-span-1 md:col-span-2">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="service-field-1"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <Tag className="w-4 h-4 text-primary" /> Nombre del Servicio *
                   </label>
-                  <input 
-                    type="text" 
-                    className="form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                    value={editingService?.name || ''} 
-                    onChange={e => setEditingService({...editingService, name: e.target.value})}
+                  <input
+                    id="service-field-1"
+                    type="text"
+                    className="form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                    value={editingService?.name || ''}
+                    onChange={(e) => setEditingService({ ...editingService, name: e.target.value })}
                     placeholder="Ej: Limpieza Facial"
                   />
                 </div>
-                
+
                 <div className="space-y-3 col-span-1 md:col-span-2">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="service-field-2"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <FileText className="w-4 h-4 text-primary" /> Descripción
                   </label>
-                  <textarea 
-                    className="form-textarea w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                    value={editingService?.description || ''} 
-                    onChange={e => setEditingService({...editingService, description: e.target.value})}
+                  <textarea
+                    id="service-field-2"
+                    className="form-textarea w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                    value={editingService?.description || ''}
+                    onChange={(e) =>
+                      setEditingService({ ...editingService, description: e.target.value })
+                    }
                     placeholder="Detalles del servicio..."
                     rows={3}
                   />
                 </div>
-                
+
                 <div className="space-y-3">
                   <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
                     <Coins className="w-4 h-4 text-primary" /> Precio Regular *
                   </label>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">S/</span>
-                    <input 
-                      type="number" 
-                      className="form-input pl-8 w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                      value={editingService?.price || ''} 
-                      onChange={e => setEditingService({...editingService, price: parseFloat(e.target.value)})}
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">
+                      S/
+                    </span>
+                    <input
+                      type="number"
+                      className="form-input pl-8 w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                      value={editingService?.price || ''}
+                      onChange={(e) =>
+                        setEditingService({ ...editingService, price: parseFloat(e.target.value) })
+                      }
                     />
                   </div>
                 </div>
-                
+
                 <div className="space-y-3">
                   <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
                     <Percent className="w-4 h-4 text-primary" /> Precio Promo
                   </label>
                   <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">S/</span>
-                    <input 
-                      type="number" 
-                      className="form-input pl-8 w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                      value={editingService?.promo_price || ''} 
-                      onChange={e => setEditingService({...editingService, promo_price: parseFloat(e.target.value)})}
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-medium">
+                      S/
+                    </span>
+                    <input
+                      type="number"
+                      className="form-input pl-8 w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                      value={editingService?.promo_price || ''}
+                      onChange={(e) =>
+                        setEditingService({
+                          ...editingService,
+                          promo_price: parseFloat(e.target.value),
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -335,37 +421,60 @@ export default function SpaServicesPage() {
                   <h4 className="font-bold text-lg tracking-tight text-black dark:text-white mb-6 flex items-center gap-2">
                     Post-Servicio & Seguimiento
                   </h4>
-                  
+
                   <div className="grid grid-cols-1 gap-6">
                     <div className="space-y-3">
-                      <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-primary" /> Días para seguimiento (Whatsapp autom.)
+                      <label
+                        htmlFor="service-field-3"
+                        className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                      >
+                        <Clock className="w-4 h-4 text-primary" /> Días para seguimiento (Whatsapp
+                        autom.)
                       </label>
-                      <input 
-                        type="number" 
-                        className="form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                        value={editingService?.duration_days || 0} 
-                        onChange={e => setEditingService({...editingService, duration_days: parseInt(e.target.value)})}
+                      <input
+                        id="service-field-3"
+                        type="number"
+                        className="form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                        value={editingService?.duration_days || 0}
+                        onChange={(e) =>
+                          setEditingService({
+                            ...editingService,
+                            duration_days: parseInt(e.target.value),
+                          })
+                        }
                       />
                     </div>
-                    
+
                     <div className="space-y-3">
-                      <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                      <label
+                        htmlFor="service-field-4"
+                        className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                      >
                         <HeartPulse className="w-4 h-4 text-primary" /> Instrucciones de Cuidado
                       </label>
-                      <textarea 
-                        className="form-textarea w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark" 
-                        value={editingService?.care_instructions || ''} 
-                        onChange={e => setEditingService({...editingService, care_instructions: e.target.value})}
+                      <textarea
+                        id="service-field-4"
+                        className="form-textarea w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark"
+                        value={editingService?.care_instructions || ''}
+                        onChange={(e) =>
+                          setEditingService({
+                            ...editingService,
+                            care_instructions: e.target.value,
+                          })
+                        }
                         placeholder="Ej: No asolearse por 24 hrs..."
                         rows={2}
                       />
                     </div>
-                    
+
                     <div className="space-y-3">
                       <label className="text-sm font-semibold text-black dark:text-white flex items-center justify-between">
-                        <span className="flex items-center gap-2"><ImageIcon className="w-4 h-4 text-primary" /> Imagen de Cuidados</span>
-                        {uploadingImage && <Loader2 className="w-4 h-4 text-primary animate-spin" />}
+                        <span className="flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4 text-primary" /> Imagen de Cuidados
+                        </span>
+                        {uploadingImage && (
+                          <Loader2 className="w-4 h-4 text-primary animate-spin" />
+                        )}
                       </label>
                       <div className="flex items-center gap-4 bg-zinc-50 dark:bg-zinc-900/30 p-4 rounded-2xl border border-black-light dark:border-dark-light">
                         {editingService?.care_image_url ? (
@@ -377,9 +486,11 @@ export default function SpaServicesPage() {
                               sizes="128px"
                               className="object-cover"
                             />
-                            <button 
+                            <button
                               className="absolute top-1 right-1 bg-black/60 hover:bg-danger text-white rounded-full p-1 transition-colors backdrop-blur-md"
-                              onClick={() => setEditingService({...editingService, care_image_url: ''})}
+                              onClick={() =>
+                                setEditingService({ ...editingService, care_image_url: '' })
+                              }
                             >
                               <XCircle className="w-4 h-4" />
                             </button>
@@ -387,11 +498,22 @@ export default function SpaServicesPage() {
                         ) : (
                           <label className="flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-400 hover:text-primary">
                             <ImageIcon className="w-6 h-6 mb-1" />
-                            <span className="text-xs font-medium uppercase tracking-wider">Subir</span>
-                            <input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploadingImage} />
+                            <span className="text-xs font-medium uppercase tracking-wider">
+                              Subir
+                            </span>
+                            <input
+                              type="file"
+                              className="sr-only"
+                              accept="image/*"
+                              onChange={handleImageUpload}
+                              disabled={uploadingImage}
+                            />
                           </label>
                         )}
-                        <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium leading-relaxed max-w-[250px]">Sube una imagen o flyer con las instrucciones de cuidado para enviar por WhatsApp.</span>
+                        <span className="text-sm text-zinc-500 dark:text-zinc-400 font-medium leading-relaxed max-w-[250px]">
+                          Sube una imagen o flyer con las instrucciones de cuidado para enviar por
+                          WhatsApp.
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -400,17 +522,24 @@ export default function SpaServicesPage() {
                 <div className="col-span-1 md:col-span-2 pt-2">
                   <label className="flex items-center gap-3 cursor-pointer group">
                     <div className="relative flex items-center">
-                      <input 
-                        type="checkbox" 
-                        className="peer sr-only" 
+                      <input
+                        type="checkbox"
+                        className="peer sr-only"
                         checked={editingService?.is_active ?? true}
-                        onChange={e => setEditingService({...editingService, is_active: e.target.checked})}
+                        onChange={(e) =>
+                          setEditingService({ ...editingService, is_active: e.target.checked })
+                        }
                       />
                       <div className="w-11 h-6 bg-zinc-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-primary/20 dark:peer-focus:ring-primary/10 rounded-full peer dark:bg-zinc-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-transform dark:border-zinc-600 peer-checked:bg-primary"></div>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-sm font-semibold text-black dark:text-white group-hover:text-primary transition-colors">Servicio Activo en el Catálogo</span>
-                      <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 max-w-[280px]">Si lo desactivas, dejará de aparecer como opción al crear nuevas atenciones, pero no perderás tu historial de ventas.</span>
+                      <span className="text-sm font-semibold text-black dark:text-white group-hover:text-primary transition-colors">
+                        Servicio Activo en el Catálogo
+                      </span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 max-w-[280px]">
+                        Si lo desactivas, dejará de aparecer como opción al crear nuevas atenciones,
+                        pero no perderás tu historial de ventas.
+                      </span>
                     </div>
                   </label>
                 </div>
@@ -418,16 +547,16 @@ export default function SpaServicesPage() {
             </div>
 
             <div className="flex items-center justify-end gap-3 p-6 border-t border-black-light dark:border-dark-light bg-zinc-50 dark:bg-zinc-900/50">
-              <button 
-                onClick={() => setIsModalOpen(false)} 
-                className="btn btn-outline-secondary rounded-xl px-6" 
+              <button
+                onClick={closeModal}
+                className="btn btn-outline-secondary rounded-xl px-6"
                 disabled={isSaving}
               >
                 Cancelar
               </button>
-              <button 
-                onClick={handleSave} 
-                className="btn btn-primary rounded-xl px-8 shadow-md hover:shadow-lg transition" 
+              <button
+                onClick={handleSave}
+                className="btn btn-primary rounded-xl px-8 shadow-md hover:shadow-lg transition"
                 disabled={isSaving}
               >
                 {isSaving ? (

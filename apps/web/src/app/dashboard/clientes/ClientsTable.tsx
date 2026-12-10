@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState, useTransition } from 'react';
+import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
+import { filterClientList, type ClientSort } from '@/lib/client-list';
+import { useModalFocus } from '@/hooks/useModalFocus';
 import {
   formatBusinessDateLabel,
   formatBusinessDateTime,
@@ -81,10 +83,19 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
   const [clients, setClients] = useState<ClientMetric[]>(initialClients);
 
   const [search, setSearch] = useState('');
+  const [segment, setSegment] = useState('Todos');
+  const [sort, setSort] = useState<ClientSort>('name');
+  const [page, setPage] = useState(1);
+  const [formError, setFormError] = useState('');
+  const modalRef = useRef<HTMLFormElement>(null);
 
   // Modal State
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const closeModal = useCallback(() => {
+    if (!isSubmitting) setIsModalOpen(false);
+  }, [isSubmitting]);
+  useModalFocus(isModalOpen, modalRef, closeModal);
   const [customOptInSource, setCustomOptInSource] = useState('');
 
   const [form, setForm] = useState({
@@ -111,21 +122,20 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
 
   // Filtered clients
   const filteredClients = useMemo(() => {
-    return clients.filter((c) => {
-      if (c.is_archived) return false;
-      if (search) {
-        const query = search.toLowerCase();
-        const matchesName = c.name?.toLowerCase().includes(query) ?? false;
-        const matchesPhone = c.phone.toLowerCase().includes(query);
-        const matchesEmail = c.email?.toLowerCase().includes(query) ?? false;
-        const matchesSource = c.opt_in_source?.toLowerCase().includes(query) ?? false;
-        if (!matchesName && !matchesPhone && !matchesEmail && !matchesSource) return false;
-      }
-      return true;
-    });
-  }, [clients, search]);
+    return filterClientList(clients, search, segment, sort);
+  }, [clients, search, segment, sort]);
+  const pageCount = Math.max(1, Math.ceil(filteredClients.length / 10));
+  const currentPage = Math.min(page, pageCount);
+  const visibleClients = filteredClients.slice((currentPage - 1) * 10, currentPage * 10);
+  const activeClients = clients.filter((client) => !client.is_archived);
+  const resetFilters = () => {
+    setSearch('');
+    setSegment('Todos');
+    setPage(1);
+  };
 
   const handleOpenModal = (client?: ClientMetric) => {
+    setFormError('');
     if (client) {
       const sourceVal = client.opt_in_source || '';
       const isKnown = OPT_IN_SOURCE_OPTIONS.some((o) => o.value === sourceVal);
@@ -163,9 +173,12 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
   };
 
   const handleSubmit = async () => {
+    if (isSubmitting) return;
+    setFormError('');
     const normalizedPhone = normalizePeruPhone(form.phone);
     if (!normalizedPhone) {
-      toast.error('Ingresa un celular peruano de 9 dígitos, por ejemplo 996 552 871.');
+      setFormError('Ingresa un celular peruano de 9 dígitos, por ejemplo 987 654 321.');
+      modalRef.current?.querySelector<HTMLInputElement>('#client-phone')?.focus();
       return;
     }
 
@@ -290,15 +303,19 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
   return (
     <div className="flex flex-col h-full">
       {/* Top Bar / Filters */}
-      <div className="p-4 sm:p-6 border-b border-black-light dark:border-dark-light flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
           <input
-            type="text"
-            placeholder="Buscar por teléfono, nombre, correo o canal..."
+            type="search"
+            aria-label="Buscar clientes"
+            placeholder="Buscar por nombre, celular o documento…"
             className="form-input pl-10 rounded-xl border-black-light dark:border-dark-light focus:ring-primary focus:border-primary transition-shadow w-full bg-white dark:bg-dark"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
           />
         </div>
         <button
@@ -309,6 +326,54 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
         </button>
       </div>
 
+      <div className="flex flex-col gap-4 border-b border-black-light px-4 pb-5 dark:border-dark-light sm:px-6">
+        <div className="flex flex-wrap items-center gap-2" aria-label="Filtrar por segmento">
+          {['Todos', 'VIP', 'Frecuente', 'Nuevo', 'En Riesgo', 'Perdido', 'Ocasional'].map(
+            (value) => (
+              <button
+                key={value}
+                type="button"
+                className="workspace-pill"
+                aria-pressed={segment === value}
+                onClick={() => {
+                  setSegment(value);
+                  setPage(1);
+                }}
+              >
+                {value === 'En Riesgo' ? 'En riesgo' : value}
+                <span className="text-xs opacity-75">
+                  {value === 'Todos'
+                    ? activeClients.length
+                    : activeClients.filter(
+                        (client) => (client.customer_segment || 'Ocasional') === value,
+                      ).length}
+                </span>
+              </button>
+            ),
+          )}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p role="status" aria-live="polite" className="text-sm text-muted">
+            {filteredClients.length} {filteredClients.length === 1 ? 'cliente' : 'clientes'}
+            {search || segment !== 'Todos' ? ' encontrados' : ' en tu comunidad'}
+          </p>
+          <label className="flex items-center gap-2 text-sm text-muted">
+            Ordenar por
+            <select
+              className="rounded-lg border border-black-light bg-transparent px-2 py-2 text-sm dark:border-dark-light"
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as ClientSort);
+                setPage(1);
+              }}
+            >
+              <option value="name">Nombre</option>
+              <option value="recent">Visita más reciente</option>
+              <option value="spent">Mayor consumo</option>
+            </select>
+          </label>
+        </div>
+      </div>
       {/* Main Container */}
       <div className="p-4 sm:p-6 flex-1 min-h-[400px]">
         {filteredClients.length === 0 ? (
@@ -317,11 +382,22 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
               <Inbox className="w-8 h-8 text-zinc-400 dark:text-zinc-500" />
             </div>
             <h3 className="text-lg font-bold tracking-tight text-black dark:text-white mb-1">
-              Sin clientes
+              {search || segment !== 'Todos'
+                ? 'No encontramos coincidencias'
+                : 'Tu comunidad empieza con un cliente'}
             </h3>
             <p className="text-zinc-500 dark:text-zinc-400 text-sm max-w-sm mb-4 text-center">
-              No se encontraron registros que coincidan con la búsqueda.
+              {search || segment !== 'Todos'
+                ? 'Prueba con otro nombre, celular o segmento.'
+                : 'Registra sus datos para tener a mano sus citas, preferencias e historial.'}
             </p>
+            <button
+              type="button"
+              className="btn btn-outline-primary"
+              onClick={search || segment !== 'Todos' ? resetFilters : () => handleOpenModal()}
+            >
+              {search || segment !== 'Todos' ? 'Limpiar filtros' : 'Registrar mi primer cliente'}
+            </button>
           </div>
         ) : (
           <>
@@ -343,7 +419,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                       Visitas
                     </th>
                     <th className="numeric-column py-4 px-4 text-zinc-500 dark:text-zinc-400 text-xs font-semibold">
-                      LTV
+                      Total consumido
                     </th>
                     <th className="text-left py-4 px-4 text-zinc-500 dark:text-zinc-400 text-xs font-semibold uppercase tracking-widest">
                       Último Servicio
@@ -354,7 +430,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-black-light dark:divide-dark-light">
-                  {filteredClients.map((client) => (
+                  {visibleClients.map((client) => (
                     <tr
                       key={client.id}
                       className="group hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
@@ -439,7 +515,11 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                         )}
                       </td>
                       <td className="py-4 px-4 text-right">
-                        <div className="flex justify-end gap-2" role="group" aria-label={`Acciones de ${client.name || client.phone}`}>
+                        <div
+                          className="flex justify-end gap-2"
+                          role="group"
+                          aria-label={`Acciones de ${client.name || client.phone}`}
+                        >
                           <button
                             type="button"
                             onClick={() => handleOpenModal(client)}
@@ -468,7 +548,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
 
             {/* Mobile Cards View (< md) */}
             <div className="block md:hidden space-y-4">
-              {filteredClients.map((client) => (
+              {visibleClients.map((client) => (
                 <div
                   key={client.id}
                   className="bg-white dark:bg-dark border border-black-light/50 dark:border-dark-light rounded-2xl p-4 flex flex-col gap-3 shadow-sm"
@@ -484,7 +564,11 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0" role="group" aria-label={`Acciones de ${client.name || client.phone}`}>
+                    <div
+                      className="flex items-center gap-1.5 shrink-0"
+                      role="group"
+                      aria-label={`Acciones de ${client.name || client.phone}`}
+                    >
                       <button
                         type="button"
                         onClick={() => handleOpenModal(client)}
@@ -550,17 +634,56 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
         )}
       </div>
 
+      {filteredClients.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black-light px-4 py-4 text-sm dark:border-dark-light sm:px-6">
+          <span className="text-muted">
+            {(currentPage - 1) * 10 + 1}–{Math.min(currentPage * 10, filteredClients.length)} de{' '}
+            {filteredClients.length} clientes
+          </span>
+          <nav aria-label="Páginas de clientes" className="flex items-center gap-3">
+            <button
+              type="button"
+              className="workspace-pill"
+              disabled={currentPage === 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              Anterior
+            </button>
+            <span className="text-xs text-muted">
+              {currentPage} / {pageCount}
+            </span>
+            <button
+              type="button"
+              className="workspace-pill"
+              disabled={currentPage === pageCount}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              Siguiente
+            </button>
+          </nav>
+        </div>
+      )}
       {/* Modal - CRUD Cliente */}
       {isModalOpen && (
-        <div
-          className="fixed inset-0 z-[999] flex items-start sm:items-center justify-center p-4 py-4 sm:py-6 bg-black/40 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-300"
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') setIsModalOpen(false);
-          }}
-        >
-          <div className="bg-white dark:bg-dark border border-black-light dark:border-dark-light rounded-3xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-2xl animate-in zoom-in-95 slide-in-from-bottom-2 duration-300">
+        <div className="fixed inset-0 z-[999] flex items-start sm:items-center justify-center p-4 py-4 sm:py-6 bg-black/40 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-300">
+          <form
+            ref={modalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="client-form-title"
+            aria-describedby="client-form-hint"
+            aria-busy={isSubmitting}
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSubmit();
+            }}
+            className="bg-white dark:bg-dark border border-black-light dark:border-dark-light rounded-2xl w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden shadow-xl animate-in fade-in duration-200"
+          >
             <div className="flex items-center justify-between p-6 border-b border-black-light dark:border-dark-light shrink-0">
-              <h3 className="text-2xl font-semibold tracking-tight text-black dark:text-white flex items-center gap-2">
+              <h3
+                id="client-form-title"
+                className="text-lg font-semibold tracking-tight text-black dark:text-white flex items-center gap-2"
+              >
                 <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
                   {form.id ? (
                     <Edit className="w-5 h-5 text-primary" />
@@ -574,20 +697,38 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 type="button"
                 aria-label="Cerrar formulario de cliente"
                 className="text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition-colors bg-white-light dark:bg-zinc-800 p-2 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center"
-                onClick={() => setIsModalOpen(false)}
+                onClick={closeModal}
+                disabled={isSubmitting}
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 min-h-0 overflow-y-auto">
+              <p id="client-form-hint" className="mb-5 text-sm text-muted">
+                El celular es obligatorio. Puedes completar los demás datos cuando los necesites.
+              </p>
+              {formError && (
+                <p
+                  id="client-form-error"
+                  role="alert"
+                  className="mb-4 rounded-lg border border-danger/20 bg-danger/5 p-3 text-sm text-danger"
+                >
+                  {formError}
+                </p>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-name"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <User className="w-4 h-4 text-primary" /> Nombre Completo
                   </label>
                   <input
+                    id="client-name"
                     type="text"
+                    autoComplete="name"
                     placeholder="Ej: María Pérez"
                     className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm"
                     value={form.name}
@@ -596,10 +737,18 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-phone"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     Teléfono *
                   </label>
                   <input
+                    id="client-phone"
+                    inputMode="tel"
+                    autoComplete="tel-national"
+                    aria-invalid={Boolean(formError)}
+                    aria-describedby={formError ? 'client-form-error' : undefined}
                     type="text"
                     placeholder="Ej: 987 654 321"
                     className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm"
@@ -610,10 +759,14 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-document"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <User className="w-4 h-4 text-primary" /> DNI / Documento
                   </label>
                   <input
+                    id="client-document"
                     type="text"
                     placeholder="Ej: 12345678"
                     className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm"
@@ -623,11 +776,16 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-email"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <Mail className="w-4 h-4 text-primary" /> Correo Electrónico
                   </label>
                   <input
+                    id="client-email"
                     type="email"
+                    autoComplete="email"
                     placeholder="maria@ejemplo.com"
                     className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm"
                     value={form.email}
@@ -651,6 +809,8 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                     <Share2 className="w-4 h-4 text-primary" /> Canal de Origen
                   </label>
                   <CustomSelect
+                    inputId="client-source"
+                    aria-label="Canal de origen"
                     options={OPT_IN_SOURCE_OPTIONS}
                     value={
                       form.optInSource
@@ -669,6 +829,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                   {form.optInSource === 'Otro' && (
                     <input
                       type="text"
+                      aria-label="Otro canal de origen"
                       placeholder="Especificar canal de origen..."
                       className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm mt-2"
                       value={customOptInSource}
@@ -704,10 +865,14 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4 md:col-span-2">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-allergies"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <FileText className="w-4 h-4 text-danger" /> Alergias y Condiciones Médicas
                   </label>
                   <textarea
+                    id="client-allergies"
                     rows={2}
                     placeholder="Ej: Rosácea, alergia a almendras, marcapasos..."
                     className="form-textarea rounded-xl border-black-light dark:border-dark-light focus:border-danger focus:ring-danger shadow-sm w-full"
@@ -717,10 +882,14 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4 md:col-span-2">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-preferences"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <FileText className="w-4 h-4 text-primary" /> Preferencias del Cliente
                   </label>
                   <textarea
+                    id="client-preferences"
                     rows={2}
                     placeholder="Ej: Presión de masaje fuerte, café sin azúcar..."
                     className="form-textarea rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm w-full"
@@ -730,10 +899,14 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 </div>
 
                 <div className="space-y-4 md:col-span-2">
-                  <label className="text-sm font-semibold text-black dark:text-white flex items-center gap-2">
+                  <label
+                    htmlFor="client-notes"
+                    className="text-sm font-semibold text-black dark:text-white flex items-center gap-2"
+                  >
                     <FileText className="w-4 h-4 text-zinc-500" /> Notas Internas (Staff)
                   </label>
                   <textarea
+                    id="client-notes"
                     rows={2}
                     placeholder="Apuntes libres de los terapeutas..."
                     className="form-textarea rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm w-full"
@@ -747,16 +920,15 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
             <div className="p-6 bg-zinc-50 dark:bg-zinc-900/50 border-t border-black-light dark:border-dark-light flex justify-end gap-3 shrink-0">
               <button
                 type="button"
-                className="btn btn-outline-danger rounded-xl px-6 min-h-[44px]"
-                onClick={() => setIsModalOpen(false)}
+                className="btn btn-outline-secondary rounded-xl px-6 min-h-[44px]"
+                onClick={closeModal}
                 disabled={isSubmitting}
               >
                 Cancelar
               </button>
               <button
-                type="button"
+                type="submit"
                 className="btn btn-primary rounded-xl px-8 shadow-md hover:shadow-lg transition min-h-[44px]"
-                onClick={handleSubmit}
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (
@@ -769,7 +941,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 )}
               </button>
             </div>
-          </div>
+          </form>
         </div>
       )}
     </div>

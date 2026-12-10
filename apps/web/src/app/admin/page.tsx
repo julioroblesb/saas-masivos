@@ -7,6 +7,8 @@ import type { ExtendedWaSession } from './WhatsappOversightView';
 import type { Tables } from '@/types/database.generated';
 import type { DemoMessageTemplate } from './DemoMessageTemplatesEditor';
 
+export const metadata = { title: 'Administración' };
+
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {

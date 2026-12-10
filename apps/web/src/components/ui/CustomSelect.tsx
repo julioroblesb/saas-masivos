@@ -1,5 +1,5 @@
 'use client';
-import React from 'react';
+import React, { useId } from 'react';
 import Select, { Props as SelectProps, StylesConfig } from 'react-select';
 
 export interface CustomSelectOption {
@@ -14,10 +14,12 @@ const customStyles: StylesConfig<CustomSelectOption, false> = {
     borderColor: state.isFocused ? 'var(--primary-color, #E11D48)' : 'var(--border-color, #E4E4E7)',
     borderRadius: '0.5rem', // rounded-lg
     padding: '2px',
-    boxShadow: state.isFocused ? '0 0 0 1px var(--primary-color, #E11D48)' : '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
+    boxShadow: state.isFocused
+      ? '0 0 0 1px var(--primary-color, #E11D48)'
+      : '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
     '&:hover': {
-      borderColor: 'var(--primary-color, #E11D48)'
-    }
+      borderColor: 'var(--primary-color, #E11D48)',
+    },
   }),
   menu: (base) => ({
     ...base,
@@ -26,68 +28,79 @@ const customStyles: StylesConfig<CustomSelectOption, false> = {
     overflow: 'hidden',
     boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
     border: '1px solid var(--border-color, #E4E4E7)',
-    zIndex: 10001
+    zIndex: 10001,
   }),
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isSelected 
-      ? 'var(--primary-color, #E11D48)' 
-      : state.isFocused 
-        ? 'var(--hover-bg, #FAFAFA)' 
+    backgroundColor: state.isSelected
+      ? 'var(--primary-color, #E11D48)'
+      : state.isFocused
+        ? 'var(--hover-bg, #FAFAFA)'
         : 'transparent',
-    color: state.isSelected 
-      ? '#fff' 
-      : 'var(--text-color, #0A0A0A)',
+    color: state.isSelected ? '#fff' : 'var(--text-color, #0A0A0A)',
     cursor: 'pointer',
     '&:active': {
       backgroundColor: 'var(--primary-color, #E11D48)',
-      color: '#fff'
-    }
+      color: '#fff',
+    },
   }),
   singleValue: (base) => ({
     ...base,
-    color: 'var(--text-color, #0A0A0A)'
+    color: 'var(--text-color, #0A0A0A)',
   }),
   menuPortal: (base) => ({
     ...base,
-    zIndex: 10001
+    zIndex: 10001,
   }),
   placeholder: (base) => ({
     ...base,
-    color: 'var(--muted-color, #71717A)'
-  })
+    color: 'var(--muted-color, #71717A)',
+  }),
 };
 
 export function CustomSelect(props: SelectProps<CustomSelectOption, false>) {
+  const instanceId = useId();
   return (
     <div className="custom-select-wrapper w-full">
       <style jsx global>{`
         .custom-select-wrapper {
           --bg-select: #ffffff;
-          --border-color: #E4E4E7; /* zinc-200 */
-          --text-color: #0A0A0A; /* zinc-950 */
-          --muted-color: #71717A; /* zinc-500 */
-          --hover-bg: #FAFAFA; /* zinc-50 */
-          --primary-color: #E11D48; /* rose-600 */
+          --border-color: #e4e4e7; /* zinc-200 */
+          --text-color: #0a0a0a; /* zinc-950 */
+          --muted-color: #71717a; /* zinc-500 */
+          --hover-bg: #fafafa; /* zinc-50 */
+          --primary-color: #e11d48; /* rose-600 */
         }
         .dark .custom-select-wrapper {
-          --bg-select: #0A0A0A; /* zinc-950 */
-          --border-color: #27272A; /* zinc-800 */
-          --text-color: #FAFAFA; /* zinc-50 */
-          --muted-color: #A1A1AA; /* zinc-400 */
-          --hover-bg: #18181B; /* zinc-900 */
-          --primary-color: #E11D48; /* rose-600 */
+          --bg-select: #0a0a0a; /* zinc-950 */
+          --border-color: #27272a; /* zinc-800 */
+          --text-color: #fafafa; /* zinc-50 */
+          --muted-color: #a1a1aa; /* zinc-400 */
+          --hover-bg: #18181b; /* zinc-900 */
+          --primary-color: #e11d48; /* rose-600 */
         }
-        
+        .dark .renova-select__menu {
+          --bg-select: #18191c;
+          --text-color: #f4f4f5;
+          --border-color: #303136;
+          --hover-bg: #27272a;
+          --muted-color: #b0b3bd;
+        }
+
         .custom-select-wrapper .css-13cymwt-control {
-           border-radius: 0.5rem;
+          border-radius: 0.5rem;
         }
       `}</style>
-      <Select 
-        styles={customStyles} 
+      <Select
+        instanceId={instanceId}
+        classNamePrefix="renova-select"
+        placeholder="Seleccionar…"
+        noOptionsMessage={() => 'No encontramos opciones'}
+        loadingMessage={() => 'Cargando opciones…'}
+        styles={customStyles}
         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
         menuPosition="fixed"
-        {...props} 
+        {...props}
       />
     </div>
   );

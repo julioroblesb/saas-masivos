@@ -1,19 +1,13 @@
 'use client';
 
-import React from 'react';
-import { BUSINESS_TIMEZONE } from '@/lib/business-date';
-import { motion, type Variants } from 'motion/react';
-import dynamic from 'next/dynamic';
-import { useSelector } from 'react-redux';
-import { IRootState } from '@/store';
-import { 
-  Sparkles,
-  ArrowRight
-} from 'lucide-react';
+import { useId } from 'react';
+import { RevenueChart } from '@/components/ui/revenue-chart';
 import Link from 'next/link';
-import type { ApexOptions } from 'apexcharts';
+import { ArrowRight, CalendarDays, Check, ChevronRight, MessageSquare, Users } from 'lucide-react';
+import { formatBusinessDateTime, formatDateOnly } from '@/lib/business-date';
 
-const ReactApexChart = dynamic(() => import('react-apexcharts'), { ssr: false });
+const money = (value: number) =>
+  new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
 
 interface SpaDashboardProps {
   metrics: {
@@ -33,285 +27,298 @@ interface SpaDashboardProps {
     status: string;
     visit_date: string;
   }>;
-  chartData: Array<{
-    date: string;
-    revenue: number;
-    visits: number;
-  }>;
+  chartData: Array<{ date: string; revenue: number; visits: number }>;
 }
 
+const statuses: Record<string, { label: string; color: string }> = {
+  completado: {
+    label: 'Completada',
+    color: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+  },
+  agendado: {
+    label: 'Agendada',
+    color: 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+  },
+  agendada: {
+    label: 'Agendada',
+    color: 'bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-300',
+  },
+  en_curso: {
+    label: 'En curso',
+    color: 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
+  },
+  cancelado: {
+    label: 'Cancelada',
+    color: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
+  },
+  no_asistio: {
+    label: 'No asistió',
+    color: 'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300',
+  },
+};
+
 export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: SpaDashboardProps) {
-  const isDark = useSelector((state: IRootState) => state.themeConfig.isDarkMode);
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' }).format(value);
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'completado':
-        return <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-emerald-500/10 text-emerald-500">Completado</span>;
-      case 'en_curso':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-500">En curso</span>;
-      case 'agendado':
-      case 'agendada':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-500/10 text-blue-500">Agendada</span>;
-      case 'cancelado':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-rose-500/10 text-rose-500">Cancelado</span>;
-      default:
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-zinc-500/10 text-zinc-400">{status}</span>;
-    }
-  };
-
-  const formatDate = (dateStr: string) => {
-    if (!dateStr) return '';
-    const isDateOnly = !dateStr.includes('T') || dateStr.includes('T00:00:00');
-    if (isDateOnly) {
-      // Parse pure calendar date without timezone shifting
-      const clean = dateStr.split('T')[0];
-      const parts = clean.split('-');
-      if (parts.length === 3) {
-        const d = new Date(2000, Number(parts[1]) - 1, Number(parts[2]));
-        return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(d);
-      }
-      return clean;
-    }
-    // Timestamp with time component → use business timezone
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat('es-ES', {
-      timeZone: BUSINESS_TIMEZONE,
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(d);
-  };
-
-  // Preparar datos del gráfico
-  const categories = chartData.map((d) => {
-    const parts = d.date.split('-');
-    if (parts.length === 3) {
-      const date = new Date(2000, Number(parts[1]) - 1, Number(parts[2]));
-      return new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' }).format(date);
-    }
-    return d.date;
-  });
-  const revenueSeries = chartData.map((d) => Number(d.revenue) || 0);
-
-  const chartOptions: ApexOptions = {
-    chart: {
-      height: 320,
-      type: 'area',
-      fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
-      toolbar: { show: false },
-      background: 'transparent',
+  const chartId = useId();
+  const revenue = chartData.reduce((total, day) => total + Number(day.revenue || 0), 0);
+  const visits = chartData.reduce((total, day) => total + Number(day.visits || 0), 0);
+  const stats = [
+    {
+      title: 'Ingresos de hoy',
+      value: money(metrics.revenue_today || 0),
+      caption: 'Servicios completados',
+      href: '/dashboard/atenciones?view=historial',
     },
-    colors: ['#E11D48'], // Vibrant Rose Pop
-    dataLabels: { enabled: false },
-    stroke: { curve: 'smooth', width: 2.5 },
-    fill: {
-      type: 'gradient',
-      gradient: {
-        shadeIntensity: 1,
-        opacityFrom: 0.25,
-        opacityTo: 0.01,
-        stops: [0, 100]
-      }
+    {
+      title: 'Atenciones de hoy',
+      value: metrics.clients_today || 0,
+      caption: 'Consulta la actividad de tu equipo',
+      href: '/dashboard/agenda',
     },
-    xaxis: {
-      categories: categories,
-      axisBorder: { show: false },
-      axisTicks: { show: false },
-      labels: {
-        style: { colors: isDark ? '#A1A1AA' : '#506690', fontSize: '11px' },
-      },
+    {
+      title: 'Clientes registrados',
+      value: metrics.total_clients || 0,
+      caption: 'Tu comunidad de clientes',
+      href: '/dashboard/clientes',
     },
-    yaxis: {
-      labels: {
-        formatter: (val: number) => `S/ ${val.toFixed(0)}`,
-        style: { colors: isDark ? '#A1A1AA' : '#506690', fontSize: '11px' },
-      },
+    {
+      title: 'Mensajes automáticos',
+      value: metrics.auto_messages_7d || 0,
+      caption: 'Enviados en los últimos 7 días',
+      href: '/dashboard/mensajeria',
     },
-    grid: {
-      borderColor: isDark ? '#27272A' : '#E4E4E7',
-      strokeDashArray: 4,
-    },
-    tooltip: {
-      theme: isDark ? 'dark' : 'light',
-      y: {
-        formatter: (val: number) => `S/ ${val.toFixed(2)}`
-      }
-    },
-    theme: { mode: isDark ? 'dark' : 'light' }
-  };
-
-  const chartSeries = [
-    { name: 'Ingresos', data: revenueSeries },
   ];
-
-  const container: Variants = {
-    hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.05
-      }
-    }
-  };
-
-  const item: Variants = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { type: "spring", duration: 0.35 } }
-  };
-
   return (
-    <motion.div 
-      variants={container} 
-      initial="hidden" 
-      animate="show" 
-      className="space-y-8"
-    >
-      
-      {/* Sección 1: Fila de Métricas Tipográficas (Sin Cards) */}
-      <motion.div 
-        variants={item} 
-        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-8 py-8 border-y border-black-light dark:border-dark-light"
-      >
-        {/* Ingresos de Hoy */}
-        <div className="flex flex-col space-y-1.5">
-          <span className="text-sm font-semibold text-white-dark">Ingresos de hoy</span>
-          <span className="type-metric text-black dark:text-white">
-            {formatCurrency(metrics.revenue_today || 0)}
-          </span>
-          <span className="text-xs text-white-dark flex items-center gap-1 font-medium">
-            <Sparkles className="h-3 w-3 text-emerald-500" /> Tiempo real
-          </span>
-        </div>
-
-        {/* Atenciones de Hoy */}
-        <div className="flex flex-col space-y-1.5 lg:border-l lg:border-black-light/40 dark:lg:border-dark-light/40 lg:pl-6">
-          <span className="text-sm font-semibold text-white-dark">Atenciones de hoy</span>
-          <span className="type-metric text-black dark:text-white">
-            {metrics.clients_today || 0}
-          </span>
-          <span className="text-xs text-white-dark font-medium">Citas programadas</span>
-        </div>
-
-        {/* Clientes Registrados */}
-        <div className="flex flex-col space-y-1.5 sm:border-l sm:border-black-light/40 dark:sm:border-dark-light/40 sm:pl-6">
-          <span className="text-sm font-semibold text-white-dark">Clientes</span>
-          <span className="type-metric text-black dark:text-white">
-            {metrics.total_clients || 0}
-          </span>
-          <span className="text-xs text-white-dark font-medium">Base de datos activa</span>
-        </div>
-
-        {/* Autocomunicaciones (7d) */}
-        <div className="flex flex-col space-y-1.5 lg:border-l lg:border-black-light/40 dark:lg:border-dark-light/40 lg:pl-6">
-          <span className="flex items-center gap-1 text-sm font-semibold text-white-dark">
-            Mensajes automáticos enviados
-          </span>
-          <span className="type-metric text-black dark:text-white">
-            {metrics.auto_messages_7d || 0}
-          </span>
-          <span className="text-xs text-white-dark font-medium">Últimos 7 días</span>
-        </div>
-
-        {/* Mensajes en Cola */}
-        <div className="flex flex-col space-y-1.5 sm:border-l sm:border-black-light/40 dark:sm:border-dark-light/40 sm:pl-6">
-          <span className="flex items-center gap-1 text-sm font-semibold text-white-dark">
-            Mensajes pendientes
-          </span>
-          <span className="type-metric text-black dark:text-white">
-            {metrics.pending_messages || 0}
-          </span>
-          <span className="text-xs text-white-dark font-medium">Esperando envío</span>
-        </div>
-
-        {/* Clientes Recuperados */}
-        <div className="flex flex-col space-y-1.5 lg:border-l lg:border-black-light/40 dark:lg:border-dark-light/40 lg:pl-6">
-          <span className="flex items-center gap-1 text-sm font-semibold text-white-dark">
-            Clientes que regresaron
-          </span>
-          <span className="type-metric text-black dark:text-white">
-            {metrics.recovered_clients || 0}
-          </span>
-          <span className="text-xs text-white-dark font-medium">Completaron una atención después de recibir un mensaje</span>
-        </div>
-      </motion.div>
-
-      {/* Sección 2: Espacio de Trabajo Unificado (Chart y Tabla) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-4">
-        
-        {/* Columna Izquierda: Gráfico de Ventas */}
-        <motion.div variants={item} className="lg:col-span-7 space-y-4">
-          <div>
-            <h3 className="text-lg font-bold tracking-tight text-black dark:text-white">Rendimiento de Ventas</h3>
-            <p className="text-xs text-white-dark mt-1">Ingresos brutos diarios en PEN (sólo servicios completados en los últimos 7 días).</p>
-          </div>
-          <div className="min-h-[320px] pt-4">
-            {chartData.length > 0 ? (
-              <ReactApexChart options={chartOptions} series={chartSeries} type="area" height={320} />
-            ) : (
-              <div className="flex h-[320px] items-center justify-center text-white-dark border border-dashed border-black-light dark:border-dark-light rounded-2xl text-sm">
-                Sin datos suficientes para mostrar el gráfico
-              </div>
-            )}
-          </div>
-        </motion.div>
-
-        {/* Columna Derecha: Atenciones Recientes */}
-        <motion.div variants={item} className="lg:col-span-5 space-y-4 flex flex-col justify-between">
-          <div>
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-lg font-bold tracking-tight text-black dark:text-white">Atenciones Recientes</h3>
-                <p className="text-xs text-white-dark mt-1">Las últimas 5 visitas registradas en la plataforma.</p>
-              </div>
-              <Link href="/dashboard/atenciones" className="text-xs font-semibold text-primary flex items-center gap-1 hover:underline">
-                Ver todas <ArrowRight className="h-3 w-3" />
+    <div className="space-y-6">
+      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
+        {stats.map((stat) => (
+          <div className="workspace-panel workspace-stat" key={stat.title}>
+            <dt>{stat.title}</dt>
+            <dd className="text-ink dark:text-white">
+              <span className="block">{stat.value}</span>
+              <Link
+                href={stat.href}
+                className="mt-3 flex min-h-8 items-center justify-between gap-2 text-xs text-muted hover:text-primary"
+              >
+                <span>{stat.caption}</span>
+                <ArrowRight size={14} aria-hidden="true" />
               </Link>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {metrics.total_clients === 0 && (
+        <section className="workspace-panel p-5 sm:p-6" aria-labelledby="getting-started">
+          <h2 id="getting-started" className="text-lg">
+            Prepara tu primera atención
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Empieza por tu catálogo, registra un cliente y reserva su primera cita.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Link href="/dashboard/servicios" className="btn btn-outline-primary">
+              1. Crear servicios
+            </Link>
+            <Link href="/dashboard/clientes" className="btn btn-outline-primary">
+              2. Registrar clientes
+            </Link>
+            <Link href="/dashboard/agenda" className="btn btn-primary">
+              3. Agendar una cita
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+        <section
+          className="workspace-panel min-w-0 p-5 sm:p-6"
+          aria-labelledby={`${chartId}-title`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id={`${chartId}-title`} className="text-base font-semibold">
+                Así va tu semana
+              </h2>
+              <p className="mt-1 text-xs text-muted">
+                Ingresos de servicios completados · últimos 7 días
+              </p>
             </div>
-            
-            <div className="overflow-x-auto mt-6">
-              {recentActivity.length > 0 ? (
-                <table className="w-full text-left text-sm">
+            <span className="rounded-lg border border-black-light px-2.5 py-1.5 text-xs font-medium text-muted dark:border-dark-light">
+              Soles · PEN
+            </span>
+          </div>
+          <div className="my-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span className="text-2xl font-semibold tracking-tight">{money(revenue)}</span>
+            <span className="text-sm text-muted">{visits} atenciones en el período</span>
+          </div>
+          {chartData.length ? (
+            <>
+              <div>
+                <RevenueChart data={chartData} />
+              </div>
+              <details className="mt-1 text-xs text-muted">
+                <summary className="min-h-8 cursor-pointer py-2 hover:text-primary">
+                  Ver cifras por día
+                </summary>
+                <table className="mt-2 w-full">
+                  <caption className="sr-only">Ingresos y atenciones por día</caption>
                   <thead>
-                    <tr className="border-b border-black-light dark:border-dark-light text-white-dark font-semibold text-xs uppercase tracking-wider">
-                      <th className="pb-3">Paciente</th>
-                      <th className="pb-3">Servicio</th>
-                      <th className="pb-3">Fecha</th>
-                      <th className="pb-3 text-right">Monto</th>
-                      <th className="pb-3 text-center">Estado</th>
+                    <tr>
+                      <th scope="col" className="py-2 text-left">
+                        Fecha
+                      </th>
+                      <th scope="col" className="text-right">
+                        Atenciones
+                      </th>
+                      <th scope="col" className="text-right">
+                        Ingresos
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-black-light/30 dark:divide-dark-light/20">
-                    {recentActivity.map((visit) => (
-                      <tr key={visit.id} className="text-zinc-700 dark:text-zinc-300">
-                        <td className="py-3.5 font-medium text-black dark:text-white">
-                          <div className="flex flex-col">
-                            <span>{visit.contact_name || 'Sin nombre'}</span>
-                            <span className="text-xs text-white-dark font-normal">{visit.contact_phone}</span>
-                          </div>
-                        </td>
-                        <td className="py-3.5 text-xs">{visit.service_name}</td>
-                        <td className="py-3.5 text-xs">{formatDate(visit.visit_date)}</td>
-                        <td className="py-3.5 text-right font-semibold text-xs">{formatCurrency(visit.price_charged || 0)}</td>
-                        <td className="py-3.5 text-center">{getStatusBadge(visit.status)}</td>
+                  <tbody>
+                    {chartData.map((day) => (
+                      <tr key={day.date}>
+                        <th scope="row" className="py-2 text-left font-normal">
+                          {formatDateOnly(day.date)}
+                        </th>
+                        <td className="text-right">{day.visits}</td>
+                        <td className="text-right">{money(Number(day.revenue) || 0)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
-              ) : (
-                <div className="flex h-64 items-center justify-center text-white-dark border border-dashed border-black-light dark:border-dark-light rounded-2xl text-sm">
-                  Aún no has registrado ninguna atención
-                </div>
-              )}
+              </details>
+            </>
+          ) : (
+            <div className="workspace-empty">
+              <CalendarDays className="size-8 text-muted" aria-hidden="true" />
+              <p>El gráfico aparecerá cuando completes tu primera atención.</p>
+              <Link className="btn btn-outline-primary" href="/dashboard/atenciones">
+                Ir a atenciones
+              </Link>
             </div>
+          )}
+        </section>
+        <section className="workspace-panel flex flex-col p-5 sm:p-6" aria-labelledby="daily-tools">
+          <h2 id="daily-tools" className="text-base font-semibold">
+            Todo listo para tu día
+          </h2>
+          <p className="mt-1 text-xs text-muted">Accesos a lo que más necesitas.</p>
+          <div className="mt-5 space-y-2">
+            {[
+              {
+                href: '/dashboard/agenda',
+                label: 'Organizar mi agenda',
+                hint: 'Consulta citas y reserva horarios',
+                icon: CalendarDays,
+              },
+              {
+                href: '/dashboard/clientes',
+                label: 'Encontrar un cliente',
+                hint: 'Datos e historial en un solo lugar',
+                icon: Users,
+              },
+              {
+                href: '/dashboard/cobranza',
+                label: 'Revisar cobros pendientes',
+                hint: 'Saldos, vencimientos y abonos',
+                icon: Check,
+              },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="flex min-h-20 items-center gap-3 rounded-xl p-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
+              >
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  <item.icon size={19} aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{item.label}</span>
+                  <span className="mt-1 block text-xs text-muted">{item.hint}</span>
+                </span>
+                <ChevronRight size={16} className="text-muted" aria-hidden="true" />
+              </Link>
+            ))}
           </div>
-        </motion.div>
+          <Link
+            href="/dashboard/mensajeria"
+            className="mt-auto flex items-center gap-3 border-t border-black-light pt-5 text-sm dark:border-dark-light"
+          >
+            <MessageSquare size={18} className="text-primary" aria-hidden="true" />
+            <span className="flex-1">
+              {metrics.pending_messages
+                ? `${metrics.pending_messages} mensajes pendientes`
+                : 'Consulta tus mensajes programados'}
+            </span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+          <p className="mt-3 text-xs text-muted">
+            {metrics.recovered_clients || 0} clientes regresaron después de recibir un mensaje.
+          </p>
+        </section>
       </div>
-    </motion.div>
+
+      <section className="workspace-panel overflow-hidden" aria-labelledby="recent-visits">
+        <div className="flex items-center justify-between gap-3 border-b border-black-light p-5 dark:border-dark-light sm:px-6">
+          <div>
+            <h2 id="recent-visits" className="text-base font-semibold">
+              Actividad reciente
+            </h2>
+            <p className="mt-1 text-xs text-muted">Las últimas atenciones de tu negocio.</p>
+          </div>
+          <Link
+            className="flex min-h-10 shrink-0 items-center gap-1 text-sm font-semibold text-primary"
+            href="/dashboard/atenciones"
+          >
+            Ver todas
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        {!recentActivity.length ? (
+          <div className="workspace-empty">
+            <CalendarDays className="size-8 text-muted" aria-hidden="true" />
+            <h3 className="text-base">Tu próxima atención empieza aquí</h3>
+            <p>Agenda una cita para empezar a construir el historial de tus clientes.</p>
+            <Link href="/dashboard/agenda" className="btn btn-primary">
+              Abrir agenda
+            </Link>
+          </div>
+        ) : (
+          <ul className="divide-y divide-black-light dark:divide-dark-light">
+            {recentActivity.slice(0, 5).map((visit) => {
+              const status = statuses[visit.status] ?? {
+                label: visit.status,
+                color: 'bg-zinc-100 text-zinc-700',
+              };
+              return (
+                <li
+                  key={visit.id}
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 sm:px-6"
+                >
+                  <span
+                    className="hidden size-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 sm:flex"
+                    aria-hidden="true"
+                  >
+                    {visit.contact_name?.charAt(0) || 'C'}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">
+                      {visit.contact_name || 'Sin nombre'}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {visit.service_name || 'Servicio'} ·{' '}
+                      {formatBusinessDateTime(visit.visit_date)}
+                    </span>
+                  </span>
+                  <span className="text-sm font-semibold">{money(visit.price_charged || 0)}</span>
+                  <span className={`workspace-status ${status.color}`}>{status.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }
