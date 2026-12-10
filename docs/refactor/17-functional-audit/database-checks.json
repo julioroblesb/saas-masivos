@@ -1,0 +1,12 @@
+{
+  "checked_date": "2026-12-10",
+  "public_tables": 22,
+  "anon_can_read_contacts": false,
+  "anon_can_read_companies": false,
+  "browser_can_change_roles": false,
+  "public_tables_without_rls": 0,
+  "cross_tenant_visit_contacts": 0,
+  "cross_tenant_visit_services": 0,
+  "payment_status_discrepancies": 0,
+  "browser_can_forge_queue_state": false
+}

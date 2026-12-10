@@ -32,7 +32,8 @@ export default function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const { error: authError } = await createClient().auth.signInWithPassword({
+      const supabase = createClient();
+      const { data, error: authError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
@@ -47,8 +48,12 @@ export default function LoginPage() {
         setLoading(false);
         return;
       }
-      router.push('/dashboard');
-      router.refresh();
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user!.id)
+        .single();
+      router.replace(profile?.role === 'super_admin' ? '/admin' : '/dashboard');
     } catch {
       setError('No pudimos conectar. Revisa tu conexión a internet y vuelve a intentarlo.');
       setLoading(false);

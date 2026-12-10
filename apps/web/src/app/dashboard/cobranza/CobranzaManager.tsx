@@ -32,7 +32,13 @@ interface DebtVisit {
 
 const money = (value: number) => `S/ ${Number(value).toFixed(2)}`;
 
-export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
+export default function CobranzaManager({
+  debts,
+  paymentMethods,
+}: {
+  debts: DebtVisit[];
+  paymentMethods?: string[];
+}) {
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [localDebts, setLocalDebts] = useState(debts);
@@ -63,7 +69,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
   const openPayment = (debt: DebtVisit) => {
     const remaining = Math.max(0, (debt.price_charged ?? 0) - debt.amount_paid);
     setPaymentVisit(debt);
-    setPaymentDraft(createPaymentDraft(remaining));
+    setPaymentDraft(createPaymentDraft(remaining, 'full', new Date(), paymentMethods));
   };
 
   const handleAddPayment = async () => {
@@ -88,6 +94,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
 
     setIsSubmitting(true);
     const res = await addPaymentAction(paymentVisit.id, {
+      idempotency_key: paymentDraft.idempotencyKey,
       amount: paymentDraft.amount,
       payment_method: paymentDraft.method as
         'efectivo' | 'yape' | 'plin' | 'transferencia' | 'tarjeta',
@@ -340,6 +347,7 @@ export default function CobranzaManager({ debts }: { debts: DebtVisit[] }) {
             </header>
             <div className="space-y-5 p-5">
               <PaymentCaptureFields
+                allowedMethods={paymentMethods}
                 draft={paymentDraft}
                 onChange={setPaymentDraft}
                 remaining={(paymentVisit.price_charged ?? 0) - paymentVisit.amount_paid}

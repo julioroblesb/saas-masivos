@@ -78,7 +78,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Rebuild local Supabase from migrations
-        run: supabase start -x studio,imgproxy,inbucket,storage-api,realtime,edge-runtime,logflare,vector
+        run: supabase start -x studio,imgproxy,realtime,edge-runtime,logflare,vector,postgres-meta
 
       - name: Export local application environment
         run: |
@@ -92,7 +92,7 @@ jobs:
         run: supabase test db
 
       - name: Database lint
-        run: supabase db lint --local --level error
+        run: supabase db lint --local --level error --fail-on error
 
       - name: Install E2E browser
         run: npx playwright install --with-deps chromium

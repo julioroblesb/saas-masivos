@@ -43,7 +43,8 @@ import {
 } from '@/lib/business-date';
 import { ClientProfileInteractiveName } from '@/components/clients/ClientProfilePopover';
 import {
-  createPaymentDraft,
+  createPaymentDraft as baseCreatePaymentDraft,
+  type PaymentMode,
   PaymentCaptureFields,
   type PaymentDraft,
   requiresOperationReference,
@@ -85,6 +86,8 @@ export function AtencionesManager({
   initialTab,
   visitCounts,
 }: AtencionesManagerProps) {
+  const createPaymentDraft = (amount: number, mode: PaymentMode = 'full', date = new Date()) =>
+    baseCreatePaymentDraft(amount, mode, date, paymentMethods);
   const router = useRouter();
   const [isNavigating, startTransition] = useTransition();
 
@@ -172,7 +175,7 @@ export function AtencionesManager({
       contact_id: contacts[0]?.id || '',
       service_id: services[0]?.id || '',
       staff_id: '',
-      scheduled_date: new Date().toISOString().slice(0, 16),
+      scheduled_date: new Date().toISOString(),
       price_charged: services[0]?.price || 0,
       notes: '',
     });
@@ -310,6 +313,7 @@ export function AtencionesManager({
     let addedAmount = 0;
     if (pastOutcome.status === 'completado') {
       const compRes = await completeAndPayVisitAction(res.data.id, {
+        idempotency_key: pastOutcome.payment.idempotencyKey,
         payment_method:
           pastOutcome.payment.mode === 'none' ? undefined : pastOutcome.payment.method,
         payment_date:
@@ -430,6 +434,7 @@ export function AtencionesManager({
     setIsSubmitting(true);
 
     const res = await completeAndPayVisitAction(selectedVisit.id, {
+      idempotency_key: draft.idempotencyKey,
       initial_payment: draft.mode === 'none' ? 0 : draft.amount,
       payment_method: draft.mode === 'none' ? undefined : draft.method,
       payment_date: draft.mode === 'none' ? undefined : new Date(draft.paidAt).toISOString(),
@@ -496,6 +501,7 @@ export function AtencionesManager({
 
     setIsSubmitting(true);
     const res = await addPaymentAction(paymentVisit.id, {
+      idempotency_key: paymentDraft.idempotencyKey,
       amount: paymentDraft.amount,
       payment_method: paymentDraft.method as
         'efectivo' | 'yape' | 'plin' | 'transferencia' | 'tarjeta',
@@ -1359,6 +1365,7 @@ export function AtencionesManager({
                     Fecha y Hora *
                   </label>
                   <CustomDatePicker
+                    enableTime
                     value={form.scheduled_date}
                     onChangeDate={(dateStr) =>
                       setForm((prev) => ({ ...prev, scheduled_date: dateStr }))
@@ -1671,6 +1678,7 @@ export function AtencionesManager({
             </div>
 
             <PaymentCaptureFields
+              allowedMethods={paymentMethods}
               draft={paymentDraft}
               onChange={setPaymentDraft}
               remaining={Math.max(
@@ -1772,6 +1780,7 @@ export function AtencionesManager({
 
             <div className="space-y-3 pt-2">
               <PaymentCaptureFields
+                allowedMethods={paymentMethods}
                 allowNoPayment
                 draft={completeForm.payment}
                 onChange={(payment) => setCompleteForm((current) => ({ ...current, payment }))}
@@ -1955,6 +1964,7 @@ export function AtencionesManager({
                   Fecha y Hora
                 </label>
                 <CustomDatePicker
+                  enableTime
                   value={editForm.scheduled_date}
                   onChangeDate={(dateStr) =>
                     setEditForm((prev) => ({ ...prev, scheduled_date: dateStr }))

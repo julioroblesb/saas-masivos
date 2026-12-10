@@ -5,14 +5,21 @@ const localPassword = 'LocalTest123!';
 async function login(page: Page, email: string) {
   await page.goto('/login');
   await page.getByLabel('Correo Electrónico').fill(email);
-  await page.getByLabel('Contraseña').fill(localPassword);
+  await page.getByLabel('Contraseña', { exact: true }).fill(localPassword);
   await page.getByRole('button', { name: 'Acceder al Panel' }).click();
+  await expect(
+    page.getByRole('heading', {
+      name: email.startsWith('superadmin')
+        ? 'Panel de Administración SuperAdmin'
+        : 'Tu negocio, de un vistazo',
+    }),
+  ).toBeVisible();
 }
 
 test('an anonymous user is redirected away from protected pages', async ({ page }) => {
   await page.goto('/dashboard');
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading', { name: 'Iniciar Sesión' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Qué bueno tenerte de vuelta' })).toBeVisible();
 });
 
 for (const role of [
@@ -22,7 +29,7 @@ for (const role of [
   test(`${role.name} signs in and reaches its tenant dashboard`, async ({ page }) => {
     await login(page, role.email);
     await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page.getByRole('heading', { name: 'Panel de Control' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu negocio, de un vistazo' })).toBeVisible();
   });
 
   test(`${role.name} cannot enter the superadmin panel`, async ({ page }) => {
@@ -35,5 +42,7 @@ for (const role of [
 test('superadmin signs in and reaches tenant administration', async ({ page }) => {
   await login(page, 'superadmin@local.test');
   await expect(page).toHaveURL(/\/admin$/);
-  await expect(page.getByRole('heading', { name: 'Gestión de Clientes' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Panel de Administración SuperAdmin' }),
+  ).toBeVisible();
 });

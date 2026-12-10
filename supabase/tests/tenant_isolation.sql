@@ -29,18 +29,11 @@ select is(
   0::bigint,
   'owner cannot read tenant B contacts'
 );
-select is(
-  (
-    with changed as (
-      update public.crm_marketing_contacts
-      set name = name
-      where id = '00000000-0000-4000-8000-000000000011'
-      returning id
-    )
-    select count(*) from changed
-  ),
-  0::bigint,
-  'owner cannot update tenant B contacts'
+select throws_ok(
+  $$update public.crm_marketing_contacts set name = name
+    where id = '00000000-0000-4000-8000-000000000011'$$,
+  '42501', null,
+  'direct contact updates are denied; writes require a tenant-scoped RPC'
 );
 select is(
   coalesce(
@@ -57,10 +50,10 @@ select is(
 
 reset role;
 set local role anon;
-select is((select count(*) from public.companies), 0::bigint, 'anonymous company reads are blocked');
-select is(
-  (select count(*) from public.crm_marketing_contacts),
-  0::bigint,
+select throws_ok($$select * from public.companies$$, '42501', null, 'anonymous company reads are blocked');
+select throws_ok(
+  $$select * from public.crm_marketing_contacts$$,
+  '42501', null,
   'anonymous contact reads are blocked'
 );
 

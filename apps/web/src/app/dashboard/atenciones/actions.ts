@@ -4,7 +4,6 @@ import { randomUUID } from 'node:crypto';
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { normalizePeruPhone } from '@/shared/utils/phone';
 
 const emptyToUndefinedDate = z.preprocess((val) => {
   if (typeof val === 'string') {
@@ -17,6 +16,7 @@ const emptyToUndefinedDate = z.preprocess((val) => {
 
 const completeVisitSchema = z
   .object({
+    idempotency_key: z.string().uuid().optional(),
     payment_method: z.enum(['efectivo', 'yape', 'plin', 'transferencia', 'tarjeta']).optional(),
     payment_date: z.string().datetime({ offset: true }).optional(),
     operation_reference: z.string().trim().max(120).optional(),
@@ -43,6 +43,7 @@ const completeVisitSchema = z
 
 const addPaymentSchema = z
   .object({
+    idempotency_key: z.string().uuid().optional(),
     amount: z.number().finite().positive(),
     payment_method: z.enum(['efectivo', 'yape', 'plin', 'transferencia', 'tarjeta']),
     payment_date: z.string().datetime({ offset: true }),
@@ -154,11 +155,7 @@ export async function getAtencionesData(
   // Execute independent queries in PARALLEL batch
   const [
     { data: services, error: sErr },
-    {
-      data: operationalVisits,
-      error: operationalVisitsError,
-      count: operationalVisitsCount,
-    },
+    { data: operationalVisits, error: operationalVisitsError, count: operationalVisitsCount },
     { data: historyVisits, error: historyVisitsError, count: historyTotal },
     { data: contacts, error: cErr },
     { data: staff, error: staffErr },
@@ -174,10 +171,7 @@ export async function getAtencionesData(
       .order('name'),
     operationalVisitsQuery,
     historyVisitsQuery,
-    supabase
-      .from('crm_marketing_contacts')
-      .select('id, name, phone')
-      .order('name'),
+    supabase.from('crm_marketing_contacts').select('id, name, phone').order('name'),
     supabase
       .from('spa_staff')
       .select('id, name, role, is_active')
@@ -329,90 +323,24 @@ export async function createVisitAction(payload: {
     };
   }
 
-  let final_contact_id = payload.contact_id;
-  if (payload.new_contact && payload.new_contact.phone) {
-    const normalizedPhone = normalizePeruPhone(payload.new_contact.phone);
-    if (!normalizedPhone) {
-      return { error: 'Ingresa un celular peruano de 9 dígitos, por ejemplo 996 552 871.' };
-    }
-    const { data: contactData, error: contactError } = await supabase.rpc(
-      'rpc_upsert_marketing_contact',
-      {
-        p_phone: normalizedPhone,
-        p_name: payload.new_contact.name || '',
-        p_tags: ['cliente'],
-        p_opt_in_source: null,
-        p_email: null,
-        p_birthday: null,
-        p_allergies_and_conditions: null,
-        p_preferences: null,
-        p_internal_notes: null,
-        p_document_number: null,
-      },
-    );
-
-    if (contactError || !contactData) {
-      return {
-        error: 'Error al registrar nuevo paciente: ' + (contactError?.message || 'ID nulo'),
-      };
-    }
-
-    final_contact_id = contactData.id;
-  }
-
-  if (!final_contact_id) return { error: 'Debes seleccionar o crear un paciente' };
-
-  const visit_timestamp = new Date(payload.scheduled_date).toISOString();
-  const payment_status = 'pendiente';
-
-  if (payload.staff_id && payload.status === 'agendado') {
-    const { data: hasOverlap, error: overlapError } = await supabase.rpc('check_visit_overlap', {
-      p_staff_id: payload.staff_id,
-      p_visit_date: visit_timestamp,
-      p_duration_minutes: 60,
-    });
-
-    if (overlapError) {
-      console.error('Overlap check failed:', overlapError);
-    } else if (hasOverlap) {
-      return {
-        error:
-          'El especialista seleccionado ya tiene una cita agendada en ese horario. Por favor, selecciona otro especialista u otro horario.',
-      };
-    }
-  }
-
-  const { data, error } = await supabase
+  const { data: result, error } = await supabase.rpc('rpc_register_visit', {
+    p_contact_id: payload.contact_id || null,
+    p_new_contact: payload.new_contact || undefined,
+    p_service_id: payload.service_id,
+    p_staff_id: payload.staff_id || null,
+    p_visit_date: new Date(payload.scheduled_date).toISOString(),
+    p_price_charged: payload.price_charged,
+    p_notes: payload.notes,
+    p_status: payload.status,
+  });
+  if (error || !result) return { error: error?.message ?? 'No se pudo registrar la atención' };
+  const visitId = (result as { visit_id: string }).visit_id;
+  const { data, error: readError } = await supabase
     .from('spa_visits')
-    .insert({
-      company_id: profile.company_id,
-      contact_id: final_contact_id,
-      service_id: payload.service_id,
-      visit_date: visit_timestamp,
-      scheduled_date: visit_timestamp,
-      status: payload.status,
-      price_charged: payload.price_charged,
-      payment_status,
-      notes: payload.notes,
-      staff_id: payload.staff_id || null,
-    })
     .select()
+    .eq('id', visitId)
     .single();
-
-  if (error) {
-    return { error: error.message };
-  }
-
-  if (payload.status === 'completado') {
-    const { error: completeError } = await supabase.rpc('rpc_complete_visit', {
-      p_visit_id: data.id,
-    });
-    if (completeError) {
-      return {
-        error: 'Visita creada, pero no se pudo completar: ' + completeError.message,
-      };
-    }
-  }
+  if (readError || !data) return { error: readError?.message ?? 'No se pudo leer la atención' };
 
   revalidateAllAffectedPaths();
   return { success: true, data };
@@ -448,6 +376,7 @@ export async function updateVisitStatusAction(
 export async function addPaymentAction(
   visitId: string,
   payload: {
+    idempotency_key?: string;
     amount: number;
     payment_method: 'efectivo' | 'yape' | 'plin' | 'transferencia' | 'tarjeta';
     payment_date: string;
@@ -467,7 +396,7 @@ export async function addPaymentAction(
 
   const { data, error } = await supabase.rpc('rpc_add_visit_payment', {
     p_amount: parsed.data.amount,
-    p_idempotency_key: randomUUID(),
+    p_idempotency_key: parsed.data.idempotency_key ?? randomUUID(),
     p_operation_reference: parsed.data.operation_reference,
     p_payment_date: parsed.data.payment_date,
     p_payment_method: parsed.data.payment_method,
@@ -482,6 +411,7 @@ export async function addPaymentAction(
 export async function completeAndPayVisitAction(
   visitId: string,
   payload: {
+    idempotency_key?: string;
     payment_method?: string;
     payment_date?: string;
     operation_reference?: string;
@@ -507,7 +437,8 @@ export async function completeAndPayVisitAction(
 
   const { data, error } = await supabase.rpc('rpc_complete_visit_with_payment', {
     p_debt_due_date: parsed.data.debt_due_date,
-    p_idempotency_key: parsed.data.initial_payment > 0 ? randomUUID() : undefined,
+    p_idempotency_key:
+      parsed.data.initial_payment > 0 ? (parsed.data.idempotency_key ?? randomUUID()) : undefined,
     p_initial_payment: parsed.data.initial_payment,
     p_is_credit: parsed.data.is_credit,
     p_notes: parsed.data.notes,

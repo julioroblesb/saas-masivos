@@ -1,9 +1,17 @@
 'use server';
 
 import { createClient } from '@/utils/supabase/server';
+import { PAYMENT_METHOD_OPTIONS } from '@/domain/payments/payment-methods';
 
 export async function updatePaymentMethodsAction(methods: string[]) {
   try {
+    if (
+      !Array.isArray(methods) ||
+      methods.length === 0 ||
+      methods.some((method) => !PAYMENT_METHOD_OPTIONS.some((option) => option.value === method))
+    ) {
+      return { error: 'Selecciona al menos un método de pago válido' };
+    }
     const supabase = await createClient();
     const {
       data: { user },

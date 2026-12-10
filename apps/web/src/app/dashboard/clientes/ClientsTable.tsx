@@ -81,6 +81,11 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [clients, setClients] = useState<ClientMetric[]>(initialClients);
+  const [previousClients, setPreviousClients] = useState(initialClients);
+  if (previousClients !== initialClients) {
+    setPreviousClients(initialClients);
+    setClients(initialClients);
+  }
 
   const [search, setSearch] = useState('');
   const [segment, setSegment] = useState('Todos');
@@ -210,6 +215,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
     const finalSource = form.optInSource === 'Otro' ? customOptInSource.trim() : form.optInSource;
 
     const res = await upsertContactAction({
+      id: idToUse || undefined,
       phone: normalizedPhone,
       name: form.name,
       email: form.email,
@@ -754,7 +760,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                     className="form-input rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    disabled={!!form.id}
+                    disabled={isSubmitting}
                   />
                 </div>
 

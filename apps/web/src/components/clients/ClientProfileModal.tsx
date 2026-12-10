@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
+import { useModalFocus } from '@/hooks/useModalFocus';
 import {
   XCircle,
   User,
@@ -42,9 +43,14 @@ interface ClientProfileModalProps {
 }
 
 export function ClientProfileModal({ isOpen, onClose, client }: ClientProfileModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(isOpen && Boolean(client), dialogRef, onClose);
   if (!isOpen || !client) return null;
 
-  const displayVal = (val: string | number | null | undefined, formatter?: (v: string) => string) => {
+  const displayVal = (
+    val: string | number | null | undefined,
+    formatter?: (v: string) => string,
+  ) => {
     if (val === null || val === undefined || val === '') return 'No registrado';
     if (formatter && typeof val === 'string') return formatter(val);
     return String(val);
@@ -60,6 +66,7 @@ export function ClientProfileModal({ isOpen, onClose, client }: ClientProfileMod
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="client-profile-title"
@@ -72,7 +79,10 @@ export function ClientProfileModal({ isOpen, onClose, client }: ClientProfileMod
               {client.name?.charAt(0)?.toUpperCase() || <User className="w-6 h-6" />}
             </div>
             <div>
-              <h3 id="client-profile-title" className="text-2xl font-bold tracking-tight text-black dark:text-white leading-tight">
+              <h3
+                id="client-profile-title"
+                className="text-2xl font-bold tracking-tight text-black dark:text-white leading-tight"
+              >
                 {client.name || 'Sin nombre'}
               </h3>
               <div className="text-xs text-zinc-500 flex items-center gap-2 mt-0.5 font-medium">
@@ -111,19 +121,25 @@ export function ClientProfileModal({ isOpen, onClose, client }: ClientProfileMod
           {/* Quick Metrics Cards */}
           <div className="grid grid-cols-3 gap-3">
             <div className="bg-zinc-50 dark:bg-zinc-900/50 border border-black-light/50 dark:border-dark-light p-3 rounded-2xl flex flex-col items-center text-center">
-              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Visitas</span>
+              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
+                Visitas
+              </span>
               <span className="text-xl font-extrabold text-black dark:text-white mt-1">
                 {client.total_visits ?? 0}
               </span>
             </div>
             <div className="bg-zinc-50 dark:bg-zinc-900/50 border border-black-light/50 dark:border-dark-light p-3 rounded-2xl flex flex-col items-center text-center">
-              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">LTV (Gastado)</span>
+              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
+                LTV (Gastado)
+              </span>
               <span className="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">
                 S/ {client.total_spent ?? 0}
               </span>
             </div>
             <div className="bg-zinc-50 dark:bg-zinc-900/50 border border-black-light/50 dark:border-dark-light p-3 rounded-2xl flex flex-col items-center text-center">
-              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">Segmento</span>
+              <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
+                Segmento
+              </span>
               <span className="text-sm font-bold text-primary mt-1">
                 {displayVal(client.customer_segment)}
               </span>
@@ -220,11 +236,7 @@ export function ClientProfileModal({ isOpen, onClose, client }: ClientProfileMod
 
         {/* Footer */}
         <div className="p-4 bg-zinc-50 dark:bg-zinc-900/50 border-t border-black-light dark:border-dark-light flex justify-end shrink-0">
-          <button
-            type="button"
-            className="btn btn-primary rounded-xl px-8"
-            onClick={onClose}
-          >
+          <button type="button" className="btn btn-primary rounded-xl px-8" onClick={onClose}>
             Cerrar
           </button>
         </div>

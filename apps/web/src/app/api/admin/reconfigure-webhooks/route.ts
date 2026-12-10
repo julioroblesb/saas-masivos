@@ -19,11 +19,16 @@ const COOLDOWN_MS = 60_000; // 60s rate limit cooldown
  */
 export async function POST(request: NextRequest) {
   let initiator: string | null = null;
-  const env = getEnv();
+  let env: ReturnType<typeof getEnv> | null = null;
+  try {
+    env = getEnv();
+  } catch {
+    /* Authorize before reporting provider configuration. */
+  }
 
   // 1. Check Bearer token against INTERNAL_TOKEN
   const token = bearerToken(request);
-  if (token && secretsMatch(token, env.INTERNAL_TOKEN)) {
+  if (token && env && secretsMatch(token, env.INTERNAL_TOKEN)) {
     initiator = 'system_internal_token';
   }
 
@@ -60,6 +65,13 @@ export async function POST(request: NextRequest) {
   }
 
   // Enforce mandatory APP_PUBLIC_URL in production
+  if (!env) {
+    return NextResponse.json(
+      { error: 'La integración de WhatsApp no está configurada.' },
+      { status: 503 },
+    );
+  }
+
   if (process.env.NODE_ENV === 'production' && !env.APP_PUBLIC_URL) {
     return NextResponse.json(
       { error: 'APP_PUBLIC_URL es obligatorio en producción para reconfigurar webhooks' },

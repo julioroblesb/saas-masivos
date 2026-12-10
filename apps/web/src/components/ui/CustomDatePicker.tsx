@@ -1,20 +1,97 @@
 'use client';
-import React, { forwardRef } from 'react';
-import Flatpickr from 'react-flatpickr';
+import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
+import flatpickr from 'flatpickr';
+import type { Instance } from 'flatpickr/dist/types/instance';
+import type { Options } from 'flatpickr/dist/types/options';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
 import 'flatpickr/dist/themes/dark.css';
 import type { DateTimePickerHandle } from 'react-flatpickr';
+import { formatBusinessDateKey, formatBusinessTime } from '@/lib/business-date';
 
-interface CustomDatePickerProps extends Omit<React.ComponentProps<typeof Flatpickr>, 'value'> {
+interface CustomDatePickerProps extends Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'onChange'
+> {
   value: string | Date | Date[];
   onChangeDate: (dateStr: string) => void;
   placeholder?: string;
   className?: string;
   enableTime?: boolean;
+  options?: Options;
 }
 
 export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, CustomDatePickerProps>(
   ({ value, onChangeDate, placeholder, className, enableTime = false, options, ...props }, ref) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+    const instanceRef = useRef<Instance | undefined>(undefined);
+    const changeRef = useRef(onChangeDate);
+    const previousOptions = useRef<Options>({});
+    useEffect(() => {
+      changeRef.current = onChangeDate;
+    }, [onChangeDate]);
+    useImperativeHandle(
+      ref,
+      () => ({
+        get flatpickr() {
+          return instanceRef.current!;
+        },
+      }),
+      [],
+    );
+    const pickerValue = useMemo(() => {
+      const instant =
+        typeof value === 'string' && value ? new Date(value) : value instanceof Date ? value : null;
+      return enableTime && instant && !Number.isNaN(instant.getTime())
+        ? new Date(`${formatBusinessDateKey(instant)}T${formatBusinessTime(instant)}:00`)
+        : value;
+    }, [value, enableTime]);
+    useEffect(() => {
+      if (!inputRef.current) return;
+      const picker = flatpickr(inputRef.current, {
+        locale: Spanish,
+        dateFormat: enableTime ? 'Z' : 'Y-m-d',
+        altInput: true,
+        altFormat: enableTime ? 'd M Y, H:i' : 'd M Y',
+        enableTime,
+        time_24hr: true,
+        onChange: ([date], dateStr) => {
+          if (!date) {
+            changeRef.current('');
+            return;
+          }
+          const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+          const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+          changeRef.current(
+            enableTime ? new Date(`${day}T${time}:00-05:00`).toISOString() : dateStr,
+          );
+        },
+      });
+      instanceRef.current = picker;
+      if (picker.altInput) {
+        for (const attribute of ['aria-label', 'aria-describedby']) {
+          const content = inputRef.current.getAttribute(attribute);
+          if (content) picker.altInput.setAttribute(attribute, content);
+        }
+      }
+      previousOptions.current = {};
+      return () => {
+        picker.destroy();
+        instanceRef.current = undefined;
+      };
+    }, [enableTime]);
+    useEffect(() => {
+      const next = options ?? {};
+      const changes = Object.fromEntries(
+        Object.entries(next).filter(
+          ([key, val]) => previousOptions.current[key as keyof Options] !== val,
+        ),
+      );
+      if (Object.keys(changes).length) instanceRef.current?.set(changes);
+      previousOptions.current = { ...next };
+    }, [options, enableTime]);
+    useEffect(() => {
+      instanceRef.current?.setDate(pickerValue || [], false);
+    }, [pickerValue, enableTime]);
     return (
       <div className="custom-datepicker-wrapper w-full relative">
         <style jsx global>{`
@@ -111,31 +188,15 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
             border-top: 1px solid #27272a;
           }
         `}</style>
-        <Flatpickr
-          ref={ref}
-          value={value}
-          onChange={([date], dateStr) => {
-            if (date) {
-              onChangeDate(enableTime ? date.toISOString() : dateStr);
-            } else {
-              onChangeDate('');
-            }
-          }}
-          options={{
-            locale: Spanish,
-            dateFormat: enableTime ? 'Z' : 'Y-m-d', // Use ISO format for value
-            altInput: true,
-            altFormat: enableTime ? 'd M Y, h:i K' : 'd M Y',
-            enableTime: enableTime,
-            time_24hr: true,
-            ...options,
-          }}
+        <input
+          ref={inputRef}
           placeholder={placeholder}
           className={
             className ||
             'form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark'
           }
           {...props}
+          type="hidden"
         />
       </div>
     );

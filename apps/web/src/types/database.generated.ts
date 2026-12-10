@@ -1703,6 +1703,48 @@ export type Database = {
         };
         Returns: Json;
       };
+      rpc_update_marketing_contact: {
+        Args: { p_contact_id: string; p_values: Json };
+        Returns: Json;
+      };
+      rpc_save_staff: {
+        Args: {
+          p_staff_id: string | null;
+          p_name: string;
+          p_role: string | null;
+          p_birthday: string | null;
+          p_active: boolean;
+          p_services: string[];
+        };
+        Returns: string;
+      };
+      rpc_save_staff_schedules: {
+        Args: { p_staff_id: string; p_schedules: Json };
+        Returns: undefined;
+      };
+      rpc_manage_queue_message: {
+        Args: {
+          p_message_id: string;
+          p_message?: string;
+          p_scheduled_for?: string;
+          p_cancel?: boolean;
+        };
+        Returns: undefined;
+      };
+      rpc_register_visit: {
+        Args: {
+          p_contact_id: string | null;
+          p_service_id: string;
+          p_staff_id: string | null;
+          p_visit_date: string;
+          p_price_charged?: number;
+          p_notes?: string;
+          p_duration_minutes?: number;
+          p_status?: string;
+          p_new_contact?: Json;
+        };
+        Returns: Json;
+      };
       search_contacts: {
         Args: { search_term: string };
         Returns: {

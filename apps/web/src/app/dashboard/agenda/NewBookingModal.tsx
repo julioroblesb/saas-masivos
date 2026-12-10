@@ -5,7 +5,8 @@ import { useModalFocus } from '@/hooks/useModalFocus';
 import React, { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { X, Calendar, User, Clock, AlertCircle } from 'lucide-react';
-import { format, parse, addMinutes, isBefore, isAfter, isEqual } from 'date-fns';
+import { addMinutes, isBefore, isAfter, isEqual } from 'date-fns';
+import { formatBusinessDateKey, formatBusinessTime } from '@/lib/business-date';
 import { getStaffAvailabilityAction, createVisitAction } from './actions';
 import type { CreatedVisitData } from './actions';
 import { CustomSelect } from '@/components/ui/CustomSelect';
@@ -62,7 +63,7 @@ export function NewBookingModal({
     contact_id: '',
     service_id: '',
     staff_id: '',
-    date: format(new Date(), 'yyyy-MM-dd'),
+    date: formatBusinessDateKey(new Date()),
     time: '',
   });
 
@@ -94,16 +95,16 @@ export function NewBookingModal({
     if (!availability || !availability.schedule || !availability.schedule.is_working) return [];
 
     const slots: string[] = [];
-    const baseDate = parse(form.date, 'yyyy-MM-dd', new Date());
+    const scheduleTime = (time: string) => new Date(`${form.date}T${time}-05:00`);
 
     // Parse schedule times
-    const schedStart = parse(availability.schedule.start_time, 'HH:mm:ss', baseDate);
-    const schedEnd = parse(availability.schedule.end_time, 'HH:mm:ss', baseDate);
+    const schedStart = scheduleTime(availability.schedule.start_time);
+    const schedEnd = scheduleTime(availability.schedule.end_time);
 
     // Prepare blocks
     const parsedBlocks = availability.blocks.map((block) => ({
-      start: parse(block.start_time, 'HH:mm:ss', baseDate),
-      end: parse(block.end_time, 'HH:mm:ss', baseDate),
+      start: scheduleTime(block.start_time),
+      end: scheduleTime(block.end_time),
     }));
 
     // Prepare visits
@@ -136,14 +137,14 @@ export function NewBookingModal({
 
       // Check if slot is in the past if it's today
       let isPast = false;
-      if (form.date === format(new Date(), 'yyyy-MM-dd')) {
+      if (form.date === formatBusinessDateKey(new Date())) {
         if (isBefore(slotStart, new Date())) {
           isPast = true;
         }
       }
 
       if (!collidesWithBlock && !collidesWithVisit && !isPast) {
-        slots.push(format(slotStart, 'HH:mm'));
+        slots.push(formatBusinessTime(slotStart));
       }
 
       // increment by 30 mins
@@ -165,7 +166,7 @@ export function NewBookingModal({
 
     setLoading(true);
 
-    const visitDate = new Date(`${form.date}T${form.time}:00`);
+    const visitDate = new Date(`${form.date}T${form.time}:00-05:00`);
 
     const result = await createVisitAction({
       contact_id: !showNewPatient ? form.contact_id : undefined,
@@ -276,7 +277,7 @@ export function NewBookingModal({
                         aria-label="Celular del nuevo cliente"
                         inputMode="tel"
                         autoComplete="tel-national"
-                        placeholder="Teléfono (opcional)"
+                        placeholder="Celular peruano (9 dígitos) *"
                         className="form-input text-sm rounded-lg border-zinc-300 dark:border-zinc-700 w-full"
                         value={newPatient.phone}
                         onChange={(e) => setNewPatient((p) => ({ ...p, phone: e.target.value }))}
@@ -396,7 +397,7 @@ export function NewBookingModal({
                   placeholder="dd/mm/aaaa"
                   className="w-full form-input rounded-xl border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white focus:ring-primary focus:border-primary"
                   options={{
-                    minDate: format(new Date(), 'yyyy-MM-dd'),
+                    minDate: formatBusinessDateKey(new Date()),
                   }}
                 />
               </div>

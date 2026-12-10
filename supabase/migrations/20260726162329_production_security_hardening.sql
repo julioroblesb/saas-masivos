@@ -152,7 +152,8 @@ end;
 $$;
 
 -- Fix mutable search paths on the remaining privileged functions.
-alter function public.rpc_create_campaign(text, text, jsonb, integer, integer)
+-- campaign_targets replaced the tag-based overload on 20260623.
+alter function public.rpc_create_campaign(text, uuid[], text[], jsonb, integer, integer)
   set search_path = public, pg_temp;
 alter function public.rpc_delete_marketing_contacts_by_tag(text)
   set search_path = public, pg_temp;
@@ -166,7 +167,7 @@ revoke execute on function public.rpc_cleanup_demo_companies() from public, anon
 revoke execute on function public.rpc_clone_demo_company(uuid) from public, anon, authenticated;
 revoke execute on function public.rpc_complete_visit(uuid) from public, anon;
 revoke execute on function public.rpc_count_contacts_by_tag(text) from public, anon;
-revoke execute on function public.rpc_create_campaign(text, text, jsonb, integer, integer) from public, anon;
+revoke execute on function public.rpc_create_campaign(text, uuid[], text[], jsonb, integer, integer) from public, anon;
 revoke execute on function public.rpc_delete_marketing_contact(uuid) from public, anon;
 revoke execute on function public.rpc_delete_marketing_contacts_by_tag(text) from public, anon;
 revoke execute on function public.rpc_get_clients_metrics() from public, anon;
@@ -188,7 +189,7 @@ grant execute on function public.rpc_cleanup_demo_companies() to service_role;
 grant execute on function public.rpc_clone_demo_company(uuid) to service_role;
 grant execute on function public.rpc_complete_visit(uuid) to authenticated;
 grant execute on function public.rpc_count_contacts_by_tag(text) to authenticated;
-grant execute on function public.rpc_create_campaign(text, text, jsonb, integer, integer) to authenticated;
+grant execute on function public.rpc_create_campaign(text, uuid[], text[], jsonb, integer, integer) to authenticated;
 grant execute on function public.rpc_delete_marketing_contact(uuid) to authenticated;
 grant execute on function public.rpc_delete_marketing_contacts_by_tag(text) to authenticated;
 grant execute on function public.rpc_get_clients_metrics() to authenticated;
@@ -237,7 +238,13 @@ alter policy spa_services_tenant_update on public.spa_services
   to authenticated
   using (company_id = public.auth_company_id())
   with check (company_id = public.auth_company_id());
-alter policy spa_staff_tenant_all on public.spa_staff
+-- Fresh installations have separate CRUD policies from staff_and_history.
+drop policy if exists spa_staff_select on public.spa_staff;
+drop policy if exists spa_staff_insert on public.spa_staff;
+drop policy if exists spa_staff_update on public.spa_staff;
+drop policy if exists spa_staff_delete on public.spa_staff;
+drop policy if exists spa_staff_tenant_all on public.spa_staff;
+create policy spa_staff_tenant_all on public.spa_staff for all
   to authenticated
   using (company_id = public.auth_company_id())
   with check (company_id = public.auth_company_id());
@@ -255,7 +262,10 @@ alter policy spa_staff_schedules_update on public.spa_staff_schedules
   to authenticated
   using (company_id = public.auth_company_id())
   with check (company_id = public.auth_company_id());
-alter policy spa_staff_services_all on public.spa_staff_services
+drop policy if exists spa_staff_services_select on public.spa_staff_services;
+drop policy if exists spa_staff_services_delete on public.spa_staff_services;
+drop policy if exists spa_staff_services_all on public.spa_staff_services;
+create policy spa_staff_services_all on public.spa_staff_services for all
   to authenticated
   using (
     exists (
@@ -291,8 +301,19 @@ alter policy wa_auth_state_tenant_update on public.wa_auth_state
   using (company_id = public.auth_company_id())
   with check (company_id = public.auth_company_id());
 alter policy tenant_isolation_select_sessions on public.wa_sessions to authenticated;
-alter policy spa_media_tenant_upload on storage.objects to authenticated;
-alter policy spa_media_public_read on storage.objects
+-- The media bucket was previously configured manually in the hosted project.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('spa-media', 'spa-media', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do nothing;
+drop policy if exists spa_media_tenant_upload on storage.objects;
+create policy spa_media_tenant_upload on storage.objects for insert
+  to authenticated
+  with check (
+    bucket_id = 'spa-media'
+    and (storage.foldername(name))[1] = public.auth_company_id()::text
+  );
+drop policy if exists spa_media_public_read on storage.objects;
+create policy spa_media_public_read on storage.objects for select
   to authenticated
   using (
     bucket_id = 'spa-media'

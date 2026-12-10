@@ -1,18 +1,13 @@
 'use client';
 
 import { Banknote, CalendarClock, CreditCard, Hash } from 'lucide-react';
-
-export const PAYMENT_METHOD_OPTIONS = [
-  { value: 'efectivo', label: 'Efectivo' },
-  { value: 'yape', label: 'Yape' },
-  { value: 'plin', label: 'Plin' },
-  { value: 'transferencia', label: 'Transferencia bancaria' },
-  { value: 'tarjeta', label: 'Tarjeta / POS' },
-] as const;
+import { paymentMethodOptions } from '@/domain/payments/payment-methods';
+export { PAYMENT_METHOD_OPTIONS } from '@/domain/payments/payment-methods';
 
 export type PaymentMode = 'full' | 'partial' | 'none';
 
 export interface PaymentDraft {
+  idempotencyKey: string;
   amount: number;
   method: string;
   mode: PaymentMode;
@@ -29,10 +24,12 @@ export function createPaymentDraft(
   remaining: number,
   mode: PaymentMode = 'full',
   paidAt = new Date(),
+  methods?: string[],
 ): PaymentDraft {
   return {
+    idempotencyKey: crypto.randomUUID(),
     amount: mode === 'full' ? remaining : 0,
-    method: 'efectivo',
+    method: paymentMethodOptions(methods)[0].value,
     mode,
     operationReference: '',
     paidAt: toLocalDateTimeValue(paidAt),
@@ -48,6 +45,7 @@ interface PaymentCaptureFieldsProps {
   draft: PaymentDraft;
   onChange: (draft: PaymentDraft) => void;
   remaining: number;
+  allowedMethods?: string[];
 }
 
 export function PaymentCaptureFields({
@@ -55,6 +53,7 @@ export function PaymentCaptureFields({
   draft,
   onChange,
   remaining,
+  allowedMethods,
 }: PaymentCaptureFieldsProps) {
   const setMode = (mode: PaymentMode) => {
     onChange({
@@ -80,7 +79,9 @@ export function PaymentCaptureFields({
 
   return (
     <fieldset className="space-y-4">
-      <legend className="text-sm font-semibold text-black dark:text-white">Pago de la atención</legend>
+      <legend className="text-sm font-semibold text-black dark:text-white">
+        Pago de la atención
+      </legend>
 
       <div className="grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-900">
         {modes.map((mode) => (
@@ -159,7 +160,7 @@ export function PaymentCaptureFields({
                 })
               }
             >
-              {PAYMENT_METHOD_OPTIONS.map((method) => (
+              {paymentMethodOptions(allowedMethods).map((method) => (
                 <option key={method.value} value={method.value}>
                   {method.label}
                 </option>
@@ -186,9 +187,7 @@ export function PaymentCaptureFields({
                 placeholder="Ej. 0068241937"
                 className="form-input min-h-11 w-full rounded-xl border-black-light bg-white text-base dark:border-dark-light dark:bg-dark"
                 value={draft.operationReference}
-                onChange={(event) =>
-                  onChange({ ...draft, operationReference: event.target.value })
-                }
+                onChange={(event) => onChange({ ...draft, operationReference: event.target.value })}
               />
               <p className="mt-1 text-xs text-zinc-500">
                 Requerido para Yape, Plin, transferencia y tarjeta.

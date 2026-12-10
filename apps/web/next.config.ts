@@ -1,6 +1,6 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next';
 
-const isProduction = process.env.NODE_ENV === "production";
+const isProduction = process.env.NODE_ENV === 'production';
 const configuredSupabaseOrigin = (() => {
   try {
     return process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -12,9 +12,9 @@ const configuredSupabaseOrigin = (() => {
 })();
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProduction ? "" : " 'unsafe-eval'"}`,
+  `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data: https://*.supabase.co",
+  `img-src 'self' blob: data: https://*.supabase.co${configuredSupabaseOrigin ? ` ${configuredSupabaseOrigin}` : ''}`,
   "font-src 'self' data:",
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co${
     configuredSupabaseOrigin ? ` ${configuredSupabaseOrigin}` : ''
@@ -23,14 +23,19 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+  'upgrade-insecure-requests',
+].join('; ');
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   compress: true,
   output: 'standalone',
   images: {
+    unoptimized: !isProduction,
     remotePatterns: [
+      ...(configuredSupabaseOrigin
+        ? [new URL(`${configuredSupabaseOrigin}/storage/v1/object/public/spa-media/**`)]
+        : []),
       {
         protocol: 'https',
         hostname: 'ywpafptrcvgoyaoqgzkz.supabase.co',

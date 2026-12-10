@@ -58,10 +58,7 @@ export async function getAgendaData(startDate?: string, endDate?: string) {
       )
       .eq('is_active', true)
       .order('name'),
-    supabase
-      .from('crm_marketing_contacts')
-      .select('id, name, phone')
-      .order('name'),
+    supabase.from('crm_marketing_contacts').select('id, name, phone').order('name'),
     supabase
       .from('spa_staff')
       .select('id, name, role, is_active')
@@ -165,11 +162,7 @@ export async function getAgendaData(startDate?: string, endDate?: string) {
     contacts: contacts || [],
     staff: staffWithServices,
     error:
-      sErr?.message ||
-      vErr?.message ||
-      profileErr?.message ||
-      cErr?.message ||
-      staffErr?.message,
+      sErr?.message || vErr?.message || profileErr?.message || cErr?.message || staffErr?.message,
   };
 }
 
@@ -304,22 +297,7 @@ export async function createVisitAction(data: {
 
     if (data.new_contact) {
       const normalizedPhone = normalizePeruPhone(data.new_contact.phone);
-      if (!normalizedPhone) {
-        return { error: 'Ingresa un celular peruano de 9 dígitos, por ejemplo 996 552 871.' };
-      }
-      const { data: newC, error: errC } = await supabase
-        .from('crm_marketing_contacts')
-        .insert({
-          company_id: companyId,
-          name: data.new_contact.name,
-          phone: normalizedPhone,
-          document_number: data.new_contact.document_number,
-          tags: ['nuevo_paciente'],
-        })
-        .select('id')
-        .single();
-      if (errC) throw errC;
-      finalContactId = newC.id;
+      if (!normalizedPhone) return { error: 'Ingresa un celular peruano de 9 dígitos.' };
       contactName = data.new_contact.name;
       contactPhone = normalizedPhone;
     } else if (data.contact_id) {
@@ -331,8 +309,6 @@ export async function createVisitAction(data: {
       contactName = existingContact?.name || '';
       contactPhone = existingContact?.phone || '';
     }
-
-    if (!finalContactId) return { error: 'Debes seleccionar o crear un paciente' };
 
     const { data: service, error: serviceError } = await supabase
       .from('spa_services')
@@ -366,10 +342,11 @@ export async function createVisitAction(data: {
       }
     }
 
-    const { data: rpcRes, error: rpcError } = await supabase.rpc('rpc_create_visit', {
-      p_contact_id: finalContactId,
+    const { data: rpcRes, error: rpcError } = await supabase.rpc('rpc_register_visit', {
+      p_contact_id: finalContactId || null,
+      p_new_contact: data.new_contact || undefined,
       p_service_id: data.service_id,
-      p_staff_id: data.staff_id || undefined,
+      p_staff_id: data.staff_id || null,
       p_visit_date: data.visit_date,
       p_price_charged: service.price,
       p_duration_minutes: data.duration_minutes,
@@ -379,7 +356,9 @@ export async function createVisitAction(data: {
       return { error: rpcError?.message ?? 'No se pudo agendar la cita' };
     }
 
-    const createdVisitId = (rpcRes as { visit_id: string }).visit_id;
+    const registered = rpcRes as { visit_id: string; contact_id: string };
+    const createdVisitId = registered.visit_id;
+    finalContactId = registered.contact_id;
 
     const { data: insertedVisit, error: fetchInsertedErr } = await supabase
       .from('spa_visits')

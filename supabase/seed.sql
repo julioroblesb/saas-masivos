@@ -16,7 +16,7 @@ values
     'activa',
     'prueba',
     '{"timezone":"America/Lima","currency":"PEN"}'::jsonb,
-    true,
+    false,
     now(),
     now() + interval '30 days'
   ),
@@ -26,7 +26,7 @@ values
     'activa',
     'prueba',
     '{"timezone":"America/Lima","currency":"PEN"}'::jsonb,
-    true,
+    false,
     now(),
     now() + interval '30 days'
   )
@@ -101,6 +101,14 @@ values
     now()
   )
 on conflict (id) do nothing;
+
+-- GoTrue expects empty token strings on password-login fixtures, not SQL NULL.
+update auth.users set confirmation_token = '', recovery_token = '', email_change = '',
+  email_change_token_new = '', email_change_token_current = '', reauthentication_token = ''
+where id in (
+  '10000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002',
+  '10000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000004'
+);
 
 insert into auth.identities (
   id,
@@ -203,7 +211,7 @@ values
   (
     '00000000-0000-4000-8000-000000000011',
     '00000000-0000-4000-8000-000000000002',
-    '51888888888',
+    '51988888888',
     'Cliente Tenant B',
     array['demo'],
     'seed_local'
@@ -263,3 +271,17 @@ values (
   '00000000-0000-4000-8000-000000000001'
 )
 on conflict do nothing;
+
+insert into public.spa_staff_schedules(company_id,staff_id,day_of_week,start_time,end_time,is_working)
+select '00000000-0000-4000-8000-000000000001'::uuid,
+ '00000000-0000-4000-8000-000000000030'::uuid,day,'09:00'::time,'18:00'::time,day between 1 and 5
+from generate_series(0,6) day on conflict do nothing;
+
+-- Synthetic source tenant for /api/demo/start, never copied from hosted data.
+insert into public.companies(id,name,status,plan_type,is_demo,settings,subscription_start_at,subscription_end_at)
+values('3c3cb849-06c8-4250-b4cf-9375422684a6','Plantilla Demo Local','activa','anual',false,
+ '{"timezone":"America/Lima","currency":"PEN"}',now(),now()+interval '365 days') on conflict do nothing;
+insert into public.spa_services(id,company_id,name,price,is_active)
+values('00000000-0000-4000-8000-000000000120','3c3cb849-06c8-4250-b4cf-9375422684a6','Servicio de muestra local',100,true) on conflict do nothing;
+insert into public.crm_marketing_contacts(id,company_id,name,phone)
+values('00000000-0000-4000-8000-000000000110','3c3cb849-06c8-4250-b4cf-9375422684a6','Cliente de muestra local','51966000001') on conflict do nothing;

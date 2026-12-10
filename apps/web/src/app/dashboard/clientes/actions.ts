@@ -55,6 +55,7 @@ export async function deleteContactAction(id: string) {
 }
 
 export async function upsertContactAction(payload: {
+  id?: string;
   phone: string;
   name?: string;
   email?: string;
@@ -72,6 +73,25 @@ export async function upsertContactAction(payload: {
   }
 
   const supabase = await createClient();
+  if (payload.id) {
+    const { data, error } = await supabase.rpc('rpc_update_marketing_contact', {
+      p_contact_id: payload.id,
+      p_values: {
+        phone,
+        name: payload.name ?? '',
+        email: payload.email ?? '',
+        birthday: payload.birthday ?? '',
+        document_number: payload.documentNumber ?? '',
+        opt_in_source: payload.optInSource ?? '',
+        allergies_and_conditions: payload.allergiesAndConditions ?? '',
+        preferences: payload.preferences ?? '',
+        internal_notes: payload.internalNotes ?? '',
+        customer_segment: payload.customerSegment ?? 'Nuevo',
+      },
+    });
+    if (error) return { error: `Error al guardar contacto: ${error.message}` };
+    return { success: true, data };
+  }
   const { data, error } = await supabase.rpc('rpc_upsert_marketing_contact', {
     p_phone: phone,
     p_name: payload.name || null,

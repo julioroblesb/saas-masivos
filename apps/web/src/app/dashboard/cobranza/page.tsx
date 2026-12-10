@@ -22,6 +22,14 @@ export default async function CobranzaPage() {
 
   if (!profile?.company_id) redirect('/login');
 
+  const { data: company } = await supabase
+    .from('companies')
+    .select('settings')
+    .eq('id', profile.company_id)
+    .single();
+  const configuredMethods = (company?.settings as { payment_methods?: string[] } | null)
+    ?.payment_methods;
+
   // Fetch completed visits with pending or partial payment status
   const { data: rawVisits, error: visitsErr } = await supabase
     .from('spa_visits')
@@ -118,7 +126,7 @@ export default async function CobranzaPage() {
           <p className="text-zinc-500 mt-1 font-medium">Gestión de deudas y saldos pendientes.</p>
         </div>
       </div>
-      <CobranzaManager key={debtsDataVersion} debts={debts} />
+      <CobranzaManager key={debtsDataVersion} debts={debts} paymentMethods={configuredMethods} />
     </div>
   );
 }

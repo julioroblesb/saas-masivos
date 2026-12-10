@@ -1,6 +1,17 @@
 'use client';
 import React, { useId } from 'react';
-import Select, { Props as SelectProps, StylesConfig } from 'react-select';
+import type { Props as SelectProps, StylesConfig } from 'react-select';
+import dynamic from 'next/dynamic';
+
+// react-select's Emotion insertion tags are unstable across streamed SSR chunks.
+// Render this interactive control in the browser with an identical loading shell.
+const Select = dynamic<SelectProps<CustomSelectOption, false>>(
+  () => import('react-select').then((module) => module.default),
+  {
+    ssr: false,
+    loading: () => <div className="form-input min-h-11 text-zinc-500">Seleccionar…</div>,
+  },
+);
 
 export interface CustomSelectOption {
   label: string;

@@ -31,7 +31,7 @@ type QueueMessage = Pick<
   Tables<'crm_wa_queue'>,
   'created_at' | 'id' | 'message' | 'phone' | 'scheduled_for' | 'status'
 > & {
-  crm_marketing_contacts?: Array<{ name: string | null }> | null;
+  crm_marketing_contacts?: { name: string | null } | Array<{ name: string | null }> | null;
 };
 
 function MessagePreview({
@@ -47,7 +47,9 @@ function MessagePreview({
 
   return (
     <div>
-      <p className={`whitespace-pre-wrap text-sm leading-5 text-zinc-600 dark:text-zinc-300 ${expanded ? '' : 'line-clamp-2'}`}>
+      <p
+        className={`whitespace-pre-wrap text-sm leading-5 text-zinc-600 dark:text-zinc-300 ${expanded ? '' : 'line-clamp-2'}`}
+      >
         {message}
       </p>
       {canExpand && (
@@ -121,14 +123,11 @@ export default function MensajeriaView() {
     setIsSaving(true);
     try {
       const scheduledFor = new Date(editDate).toISOString();
-      const { error } = await supabase
-        .from('crm_wa_queue')
-        .update({
-          message: editContent.trim(),
-          scheduled_for: scheduledFor,
-          next_attempt_at: scheduledFor,
-        })
-        .eq('id', editingId);
+      const { error } = await supabase.rpc('rpc_manage_queue_message', {
+        p_message_id: editingId,
+        p_message: editContent.trim(),
+        p_scheduled_for: scheduledFor,
+      });
 
       if (error) throw error;
 
@@ -148,15 +147,10 @@ export default function MensajeriaView() {
   const handleDelete = async (id: string) => {
     if (!confirm('¿Seguro que deseas cancelar este mensaje?')) return;
     try {
-      const { error } = await supabase
-        .from('crm_wa_queue')
-        .update({
-          status: 'cancelled',
-          last_error_code: 'USER_CANCELLED',
-          last_error_at: new Date().toISOString(),
-        })
-        .eq('id', id)
-        .in('status', ['queued', 'retry_scheduled']);
+      const { error } = await supabase.rpc('rpc_manage_queue_message', {
+        p_message_id: id,
+        p_cancel: true,
+      });
       if (error) throw error;
       toast.success('Mensaje cancelado');
       await messagesQuery.refetch();
@@ -178,17 +172,37 @@ export default function MensajeriaView() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'queued':
-        return <span className="badge flex w-max items-center gap-1 bg-warning/10 text-warning"><Clock size={12} /> Pendiente</span>;
+        return (
+          <span className="badge flex w-max items-center gap-1 bg-warning/10 text-warning">
+            <Clock size={12} /> Pendiente
+          </span>
+        );
       case 'leased':
       case 'processing':
-        return <span className="badge flex w-max items-center gap-1 bg-info/10 text-info"><Send size={12} /> Enviando</span>;
+        return (
+          <span className="badge flex w-max items-center gap-1 bg-info/10 text-info">
+            <Send size={12} /> Enviando
+          </span>
+        );
       case 'sent':
-        return <span className="badge flex w-max items-center gap-1 bg-success/10 text-success"><CheckCircle size={12} /> Enviado</span>;
+        return (
+          <span className="badge flex w-max items-center gap-1 bg-success/10 text-success">
+            <CheckCircle size={12} /> Enviado
+          </span>
+        );
       case 'retry_scheduled':
-        return <span className="badge flex w-max items-center gap-1 bg-warning/10 text-warning"><Clock size={12} /> Reintentando</span>;
+        return (
+          <span className="badge flex w-max items-center gap-1 bg-warning/10 text-warning">
+            <Clock size={12} /> Reintentando
+          </span>
+        );
       case 'failed':
       case 'dead_letter':
-        return <span className="badge flex w-max items-center gap-1 bg-danger/10 text-danger"><AlertTriangle size={12} /> Fallido</span>;
+        return (
+          <span className="badge flex w-max items-center gap-1 bg-danger/10 text-danger">
+            <AlertTriangle size={12} /> Fallido
+          </span>
+        );
       case 'cancelled':
         return <span className="badge w-max bg-zinc-100 text-zinc-500">Cancelado</span>;
       default:
@@ -233,7 +247,11 @@ export default function MensajeriaView() {
     return (
       <div className="rounded-2xl border border-danger/20 bg-danger/5 p-5" role="alert">
         <p className="text-danger">{messagesQuery.error.message}</p>
-        <button type="button" className="btn btn-outline-danger mt-4 min-h-11" onClick={() => messagesQuery.refetch()}>
+        <button
+          type="button"
+          className="btn btn-outline-danger mt-4 min-h-11"
+          onClick={() => messagesQuery.refetch()}
+        >
           Reintentar
         </button>
       </div>
@@ -242,13 +260,21 @@ export default function MensajeriaView() {
 
   return (
     <>
-      <section className="overflow-hidden rounded-2xl border border-black-light bg-white dark:border-dark-light dark:bg-dark" aria-labelledby="messages-title">
+      <section
+        className="overflow-hidden rounded-2xl border border-black-light bg-white dark:border-dark-light dark:bg-dark"
+        aria-labelledby="messages-title"
+      >
         <header className="flex items-center justify-between gap-4 border-b border-black-light/50 p-4 dark:border-dark-light sm:p-5">
           <div>
-            <h2 id="messages-title" className="text-lg font-semibold text-dark dark:text-white-light">
+            <h2
+              id="messages-title"
+              className="text-lg font-semibold text-dark dark:text-white-light"
+            >
               Mensajes programados
             </h2>
-            <p className="mt-1 text-sm text-muted">Consulta el estado, contenido y hora de cada envío.</p>
+            <p className="mt-1 text-sm text-muted">
+              Consulta el estado, contenido y hora de cada envío.
+            </p>
           </div>
           <button
             type="button"
@@ -277,7 +303,9 @@ export default function MensajeriaView() {
 
                   <div className="mb-3">
                     <p className="font-semibold text-black dark:text-white">
-                      {msg.crm_marketing_contacts?.[0]?.name || 'Desconocido'}
+                      {(Array.isArray(msg.crm_marketing_contacts)
+                        ? msg.crm_marketing_contacts[0]?.name
+                        : msg.crm_marketing_contacts?.name) || 'Desconocido'}
                     </p>
                     <p className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
                       <Phone size={12} aria-hidden="true" /> {msg.phone}
@@ -312,16 +340,25 @@ export default function MensajeriaView() {
                 </thead>
                 <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800">
                   {messages.map((msg) => (
-                    <tr key={msg.id} className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30">
+                    <tr
+                      key={msg.id}
+                      className="transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/30"
+                    >
                       <td className="p-4 align-top">
                         <div className="flex items-center gap-2 text-sm font-medium text-black dark:text-white">
-                          <Calendar size={14} className="shrink-0 text-zinc-400" aria-hidden="true" />
+                          <Calendar
+                            size={14}
+                            className="shrink-0 text-zinc-400"
+                            aria-hidden="true"
+                          />
                           {formatBusinessDateTime(msg.scheduled_for || msg.created_at)}
                         </div>
                       </td>
                       <td className="p-4 align-top">
                         <div className="truncate font-semibold text-black dark:text-white">
-                          {msg.crm_marketing_contacts?.[0]?.name || 'Desconocido'}
+                          {(Array.isArray(msg.crm_marketing_contacts)
+                            ? msg.crm_marketing_contacts[0]?.name
+                            : msg.crm_marketing_contacts?.name) || 'Desconocido'}
                         </div>
                         <div className="mt-1 flex items-center gap-1 text-xs text-zinc-500">
                           <Phone size={11} aria-hidden="true" /> {msg.phone}
@@ -371,7 +408,10 @@ export default function MensajeriaView() {
               />
             </div>
             <div>
-              <label htmlFor="edit-message" className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              <label
+                htmlFor="edit-message"
+                className="mb-2 block text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+              >
                 Mensaje
               </label>
               <textarea
@@ -385,7 +425,12 @@ export default function MensajeriaView() {
           </div>
 
           <DialogFooter>
-            <button type="button" className="btn btn-outline-secondary min-h-11" onClick={closeEditor} disabled={isSaving}>
+            <button
+              type="button"
+              className="btn btn-outline-secondary min-h-11"
+              onClick={closeEditor}
+              disabled={isSaving}
+            >
               Cancelar
             </button>
             <button

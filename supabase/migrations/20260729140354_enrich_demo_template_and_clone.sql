@@ -13,7 +13,9 @@ begin
      where id = v_company_id
        and name = 'Centro de Belleza JK'
   ) then
-    raise exception 'La empresa plantilla Centro de Belleza JK no existe.';
+    -- Hosted business records are optional in a clean/local installation.
+    raise notice 'La empresa plantilla Centro de Belleza JK no existe; se omite su enriquecimiento.';
+    return;
   end if;
 
   with source_data as (

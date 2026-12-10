@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-10",
+  "environment": "isolated local Windows / Node 24 / Supabase CLI 2.110.0",
+  "baseline_commit": "209253fb61066d8da8edd926289f747859a645db",
+  "clean_database_bootstrap": {
+    "passed": true,
+    "migrations": 55,
+    "seed": "synthetic local data only"
+  },
+  "npm_check": {
+    "passed": true,
+    "includes": [
+      "secret scan",
+      "typography contract",
+      "migration validation",
+      "eslint",
+      "Next type generation",
+      "TypeScript",
+      "Vitest",
+      "integration command",
+      "production build"
+    ]
+  },
+  "unit": {
+    "files": 25,
+    "passed": 148
+  },
+  "integration_command": {
+    "files": 2,
+    "passed": 9,
+    "note": "Included in the unit suite count; do not count twice."
+  },
+  "postgres": {
+    "files": 7,
+    "passed": 111,
+    "writes": "rolled back by each pgTAP file"
+  },
+  "real_database_browser": {
+    "passed": 23,
+    "failed": 0,
+    "provider": "Evolution external service simulated locally; actual application routes, Auth, REST, PostgreSQL, Storage, SMTP capture and queue worker."
+  },
+  "ux_browser": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Mobile drawer scenario is not applicable to desktop.",
+    "devices": ["1440x1000 desktop", "390x844 mobile"],
+    "accessibility": "No axe WCAG A/AA findings on the dashboard in light and dark themes."
+  },
+  "sql_lint": {
+    "errors": 0
+  },
+  "database_advisors": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "production_data_modified": false,
+  "real_whatsapp_messages_sent": 0,
+  "release": {
+    "production_deployed": false,
+    "requirement": "Apply the new migration and obtain successful CI before publishing."
+  }
+}
