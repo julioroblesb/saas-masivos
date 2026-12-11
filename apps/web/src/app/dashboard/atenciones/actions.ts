@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { createClient } from '@/utils/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { formatBusinessDateKey } from '@/lib/business-date';
 
 const emptyToUndefinedDate = z.preprocess((val) => {
   if (typeof val === 'string') {
@@ -70,6 +71,7 @@ export async function getAtencionesData(
   endDate?: string,
   historyPage = 1,
   historyPageSize = 10,
+  focusedVisitId?: string,
 ) {
   const supabase = await createClient();
 
@@ -161,6 +163,7 @@ export async function getAtencionesData(
     { data: staff, error: staffErr },
     { data: staffServices },
     companyRes,
+    focusedResult,
   ] = await Promise.all([
     supabase
       .from('spa_services')
@@ -171,7 +174,11 @@ export async function getAtencionesData(
       .order('name'),
     operationalVisitsQuery,
     historyVisitsQuery,
-    supabase.from('crm_marketing_contacts').select('id, name, phone').order('name'),
+    supabase
+      .from('crm_marketing_contacts')
+      .select('id, name, phone, document_number')
+      .eq('is_archived', false)
+      .order('name'),
     supabase
       .from('spa_staff')
       .select('id, name, role, is_active')
@@ -179,9 +186,14 @@ export async function getAtencionesData(
       .order('name'),
     supabase.from('spa_staff_services').select('staff_id, service_id'),
     companySettingsPromise,
+    focusedVisitId && z.string().uuid().safeParse(focusedVisitId).success
+      ? supabase.from('spa_visits').select(visitSelect).eq('id', focusedVisitId).maybeSingle()
+      : Promise.resolve({ data: null, error: null }),
   ]);
 
   const visits = [...(operationalVisits || []), ...(historyVisits || [])];
+  if (focusedResult.data && !visits.some((visit) => visit.id === focusedResult.data!.id))
+    visits.push(focusedResult.data);
 
   if (
     companyRes?.data?.settings?.payment_methods &&
@@ -274,7 +286,11 @@ export async function getAtencionesData(
     visitCounts: {
       total: (operationalVisitsCount || 0) + (historyTotal || 0),
       active: (operationalVisits || []).filter((visit) => visit.status === 'en_curso').length,
-      upcoming: (operationalVisits || []).filter((visit) => visit.status === 'agendado').length,
+      upcoming: (operationalVisits || []).filter(
+        (visit) =>
+          visit.status === 'agendado' &&
+          formatBusinessDateKey(visit.visit_date) > formatBusinessDateKey(new Date()),
+      ).length,
     },
     contacts: contacts || [],
     staff: staffWithServices,
@@ -527,4 +543,44 @@ export async function rescheduleVisitAction(visitId: string, newDate: string) {
   } catch (error: unknown) {
     return { error: error instanceof Error ? error.message : 'Error interno' };
   }
+}
+
+export async function checkInVisitAction(visitId: string) {
+  if (!z.string().uuid().safeParse(visitId).success) return { error: 'Cita inválida' };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('rpc_check_in_visit', { p_visit_id: visitId });
+  if (error) return { error: error.message };
+  revalidateAllAffectedPaths();
+  return { success: true };
+}
+
+export async function createHistoricalVisitAction(
+  payload: Parameters<typeof createVisitAction>[0],
+  payment: Parameters<typeof completeAndPayVisitAction>[1],
+) {
+  const parsed = completeVisitSchema.safeParse(payment);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message || 'Revisa el pago' };
+  const supabase = await createClient();
+  const { data: result, error } = await supabase.rpc('rpc_register_visit_with_payment', {
+    p_visit: {
+      contact_id: payload.contact_id,
+      new_contact: payload.new_contact,
+      service_id: payload.service_id,
+      staff_id: payload.staff_id,
+      scheduled_date: payload.scheduled_date,
+      price_charged: payload.price_charged,
+      notes: payload.notes,
+    },
+    p_payment: { ...parsed.data, idempotency_key: parsed.data.idempotency_key ?? randomUUID() },
+  });
+  if (error || !result) return { error: error?.message || 'No se pudo registrar la atención' };
+  const completed = result as { visit_id: string; total_paid: number };
+  const { data, error: readError } = await supabase
+    .from('spa_visits')
+    .select()
+    .eq('id', completed.visit_id)
+    .single();
+  if (readError || !data) return { error: readError?.message || 'No se pudo leer la atención' };
+  revalidateAllAffectedPaths();
+  return { success: true, data, result: completed };
 }

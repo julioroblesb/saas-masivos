@@ -107,3 +107,37 @@ describe('EvolutionWhatsAppProvider', () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
   });
 });
+
+describe('campaign media delivery contract', () => {
+  it.each([
+    ['care.png', 'image', 'image/png'],
+    ['clip.mp4', 'video', 'video/mp4'],
+    ['audio.webm', 'audio', 'audio/webm'],
+    ['audio.mp3', 'audio', 'audio/mpeg'],
+    ['indicaciones.pdf', 'document', 'application/pdf'],
+  ])('sends %s with the correct media type, MIME and filename', async (file, kind, mime) => {
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://media-test.supabase.co');
+    try {
+      const fetchMock = vi.fn<typeof fetch>(async () =>
+        jsonResponse({ key: { id: 'media-receipt' } }),
+      );
+      const provider = new EvolutionWhatsAppProvider({
+        fetcher: fetchMock as typeof fetch,
+        loadConfig: () => config,
+      });
+      const url = `https://media-test.supabase.co/storage/v1/object/public/spa-media/123/campaigns/${file}`;
+      await expect(
+        provider.sendMedia('company_123', '51999999999', url, 'Cuidados'),
+      ).resolves.toEqual({ providerMessageId: 'media-receipt' });
+      expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toMatchObject({
+        mediatype: kind,
+        mimetype: mime,
+        fileName: file,
+        media: url,
+        caption: 'Cuidados',
+      });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

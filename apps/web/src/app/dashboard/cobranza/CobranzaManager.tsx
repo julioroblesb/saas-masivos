@@ -14,7 +14,7 @@ import {
   requiresOperationReference,
 } from '@/components/payments/PaymentCaptureFields';
 import { PaymentHistory, type PaymentHistoryItem } from '@/components/payments/PaymentHistory';
-import { formatBusinessDateTime, formatDateOnly } from '@/lib/business-date';
+import { formatBusinessDateKey, formatBusinessDateTime, formatDateOnly } from '@/lib/business-date';
 
 interface DebtVisit {
   amount_paid: number;
@@ -42,6 +42,12 @@ export default function CobranzaManager({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [localDebts, setLocalDebts] = useState(debts);
+  const [previousDebts, setPreviousDebts] = useState(debts);
+  if (previousDebts !== debts) {
+    setPreviousDebts(debts);
+    setLocalDebts(debts);
+  }
+  const [dueFilter, setDueFilter] = useState<'all' | 'overdue' | 'today'>('all');
   const [search, setSearch] = useState('');
   const [paymentVisit, setPaymentVisit] = useState<DebtVisit | null>(null);
   const [paymentDraft, setPaymentDraft] = useState<PaymentDraft>(() => createPaymentDraft(0));
@@ -53,7 +59,7 @@ export default function CobranzaManager({
   useModalFocus(Boolean(paymentVisit), dialogRef, closePayment);
 
   const query = normalizeSearch(search);
-  const filteredDebts = query
+  const matchedDebts = query
     ? localDebts.filter(
         (debt) =>
           normalizeSearch(debt.contact_name || '').includes(query) ||
@@ -61,6 +67,15 @@ export default function CobranzaManager({
           (debt.contact_phone || '').includes(query),
       )
     : localDebts;
+  const today = formatBusinessDateKey(new Date());
+  const filteredDebts = matchedDebts.filter(
+    (debt) =>
+      dueFilter === 'all' ||
+      (debt.debt_due_date &&
+        (dueFilter === 'today'
+          ? formatBusinessDateKey(debt.debt_due_date) === today
+          : formatBusinessDateKey(debt.debt_due_date) < today)),
+  );
   const totalDebt = filteredDebts.reduce(
     (sum, debt) => sum + Math.max(0, (debt.price_charged ?? 0) - debt.amount_paid),
     0,
@@ -167,6 +182,24 @@ export default function CobranzaManager({
         </label>
       </div>
 
+      <div role="group" aria-label="Vencimiento de cobranza" className="flex flex-wrap gap-2">
+        {(
+          [
+            { value: 'all', label: 'Todas las deudas' },
+            { value: 'overdue', label: 'Vencidas' },
+            { value: 'today', label: 'Cobrar hoy' },
+          ] as const
+        ).map((filter) => (
+          <button
+            key={filter.value}
+            aria-pressed={dueFilter === filter.value}
+            className={`btn min-h-11 ${dueFilter === filter.value ? 'btn-primary' : 'btn-outline-secondary'}`}
+            onClick={() => setDueFilter(filter.value)}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
       {filteredDebts.length === 0 ? (
         <div className="workspace-empty">
           <Coins className="size-8 text-muted" aria-hidden="true" />

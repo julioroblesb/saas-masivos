@@ -4,7 +4,7 @@ import flatpickr from 'flatpickr';
 import type { Instance } from 'flatpickr/dist/types/instance';
 import type { Options } from 'flatpickr/dist/types/options';
 import { Spanish } from 'flatpickr/dist/l10n/es.js';
-import 'flatpickr/dist/themes/dark.css';
+import 'flatpickr/dist/flatpickr.min.css';
 import type { DateTimePickerHandle } from 'react-flatpickr';
 import { formatBusinessDateKey, formatBusinessTime } from '@/lib/business-date';
 
@@ -17,11 +17,28 @@ interface CustomDatePickerProps extends Omit<
   placeholder?: string;
   className?: string;
   enableTime?: boolean;
+  timeOnly?: boolean;
   options?: Options;
 }
 
 export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, CustomDatePickerProps>(
-  ({ value, onChangeDate, placeholder, className, enableTime = false, options, ...props }, ref) => {
+  (
+    {
+      value,
+      onChangeDate,
+      placeholder,
+      className,
+      enableTime = false,
+      timeOnly = false,
+      options,
+      ...props
+    },
+    ref,
+  ) => {
+    const fieldId = props.id,
+      ariaLabel = props['aria-label'],
+      describedBy = props['aria-describedby'];
+    const disabled = Boolean(props.disabled);
     const inputRef = useRef<HTMLInputElement>(null);
     const instanceRef = useRef<Instance | undefined>(undefined);
     const changeRef = useRef(onChangeDate);
@@ -39,19 +56,23 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
       [],
     );
     const pickerValue = useMemo(() => {
+      if (timeOnly) return value ? new Date(`2000-01-01T${value}`) : '';
       const instant =
         typeof value === 'string' && value ? new Date(value) : value instanceof Date ? value : null;
       return enableTime && instant && !Number.isNaN(instant.getTime())
         ? new Date(`${formatBusinessDateKey(instant)}T${formatBusinessTime(instant)}:00`)
         : value;
-    }, [value, enableTime]);
+    }, [value, enableTime, timeOnly]);
     useEffect(() => {
       if (!inputRef.current) return;
       const picker = flatpickr(inputRef.current, {
         locale: Spanish,
-        dateFormat: enableTime ? 'Z' : 'Y-m-d',
+        dateFormat: timeOnly ? 'H:i' : enableTime ? 'Z' : 'Y-m-d',
+        disableMobile: true,
+        monthSelectorType: 'static',
+        noCalendar: timeOnly,
         altInput: true,
-        altFormat: enableTime ? 'd M Y, H:i' : 'd M Y',
+        altFormat: timeOnly ? 'H:i' : enableTime ? 'd M Y, H:i' : 'd M Y',
         enableTime,
         time_24hr: true,
         onChange: ([date], dateStr) => {
@@ -62,23 +83,29 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
           const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
           const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
           changeRef.current(
-            enableTime ? new Date(`${day}T${time}:00-05:00`).toISOString() : dateStr,
+            timeOnly
+              ? time
+              : enableTime
+                ? new Date(`${day}T${time}:00-05:00`).toISOString()
+                : dateStr,
           );
         },
       });
       instanceRef.current = picker;
       if (picker.altInput) {
-        for (const attribute of ['aria-label', 'aria-describedby']) {
-          const content = inputRef.current.getAttribute(attribute);
-          if (content) picker.altInput.setAttribute(attribute, content);
-        }
+        if (fieldId) picker.altInput.id = fieldId;
+        if (ariaLabel) picker.altInput.setAttribute('aria-label', ariaLabel);
+        if (describedBy) picker.altInput.setAttribute('aria-describedby', describedBy);
       }
       previousOptions.current = {};
       return () => {
         picker.destroy();
         instanceRef.current = undefined;
       };
-    }, [enableTime]);
+    }, [enableTime, timeOnly, fieldId, ariaLabel, describedBy]);
+    useEffect(() => {
+      if (instanceRef.current?.altInput) instanceRef.current.altInput.disabled = disabled;
+    }, [disabled, enableTime, timeOnly, fieldId, ariaLabel, describedBy]);
     useEffect(() => {
       const next = options ?? {};
       const changes = Object.fromEntries(
@@ -95,7 +122,7 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
     return (
       <div className="custom-datepicker-wrapper w-full relative">
         <style jsx global>{`
-          .custom-datepicker-wrapper .flatpickr-calendar {
+          .flatpickr-calendar {
             background: #ffffff;
             border: 1px solid #e4e4e7;
             box-shadow:
@@ -103,88 +130,116 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
               0 8px 10px -6px rgba(0, 0, 0, 0.1);
             border-radius: 0.5rem;
             padding: 0.5rem;
+            width: min(326px, calc(100vw - 2rem));
           }
 
-          .dark .custom-datepicker-wrapper .flatpickr-calendar {
+          .dark .flatpickr-calendar {
             background: #0a0a0a;
             border: 1px solid #27272a;
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
           }
 
-          .custom-datepicker-wrapper .flatpickr-months .flatpickr-month {
+          .flatpickr-months .flatpickr-month {
             background: transparent;
             color: #0a0a0a;
             fill: #0a0a0a;
           }
-          .dark .custom-datepicker-wrapper .flatpickr-months .flatpickr-month {
+          .dark .flatpickr-months .flatpickr-month {
             color: #fafafa;
             fill: #fafafa;
           }
 
-          .custom-datepicker-wrapper .flatpickr-current-month .flatpickr-monthDropdown-months {
+          .flatpickr-current-month .flatpickr-monthDropdown-months {
             background: transparent;
           }
-          .custom-datepicker-wrapper
-            .flatpickr-current-month
-            .flatpickr-monthDropdown-months:hover {
+          .flatpickr-current-month .flatpickr-monthDropdown-months:hover {
             background: transparent;
           }
 
-          .custom-datepicker-wrapper .flatpickr-current-month input.cur-year {
+          .flatpickr-current-month input.cur-year {
             color: inherit;
           }
 
-          .custom-datepicker-wrapper span.flatpickr-weekday {
+          .flatpickr-innerContainer,
+          .flatpickr-rContainer,
+          .flatpickr-days,
+          .dayContainer {
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+          }
+          .flatpickr-day {
+            max-width: none;
+            flex-basis: 14.285714%;
+          }
+          .flatpickr-weekdays,
+          .flatpickr-weekdaycontainer {
+            background: transparent;
+            width: 100%;
+          }
+          .flatpickr-time input,
+          .flatpickr-time .flatpickr-time-separator {
+            color: #18181b;
+            background: transparent;
+            padding: 0;
+            border: 0;
+            box-shadow: none;
+          }
+          .dark .flatpickr-time input,
+          .dark .flatpickr-time .flatpickr-time-separator {
+            color: #fafafa;
+          }
+          span.flatpickr-weekday {
             background: transparent;
             color: #71717a;
             font-weight: 600;
           }
-          .dark .custom-datepicker-wrapper span.flatpickr-weekday {
+          .dark span.flatpickr-weekday {
             color: #a1a1aa;
           }
 
-          .custom-datepicker-wrapper .flatpickr-day {
+          .flatpickr-day {
             border-radius: 0.375rem;
             color: #0a0a0a;
             border: 1px solid transparent;
           }
-          .dark .custom-datepicker-wrapper .flatpickr-day {
+          .dark .flatpickr-day {
             color: #fafafa;
           }
 
-          .custom-datepicker-wrapper .flatpickr-day:hover,
-          .custom-datepicker-wrapper .flatpickr-day.prevMonthDay:hover,
-          .custom-datepicker-wrapper .flatpickr-day.nextMonthDay:hover {
+          .flatpickr-day:hover,
+          .flatpickr-day.prevMonthDay:hover,
+          .flatpickr-day.nextMonthDay:hover {
             background: #fafafa;
             border-color: #e4e4e7;
           }
-          .dark .custom-datepicker-wrapper .flatpickr-day:hover,
-          .dark .custom-datepicker-wrapper .flatpickr-day.prevMonthDay:hover,
-          .dark .custom-datepicker-wrapper .flatpickr-day.nextMonthDay:hover {
+          .dark .flatpickr-day:hover,
+          .dark .flatpickr-day.prevMonthDay:hover,
+          .dark .flatpickr-day.nextMonthDay:hover {
             background: #18181b;
             border-color: #27272a;
           }
 
-          .custom-datepicker-wrapper .flatpickr-day.selected,
-          .custom-datepicker-wrapper .flatpickr-day.selected:hover {
+          .flatpickr-day.selected,
+          .flatpickr-day.selected:hover {
             background: #e11d48 !important;
             border-color: #e11d48 !important;
             color: #ffffff !important;
             font-weight: 600;
           }
 
-          .custom-datepicker-wrapper .flatpickr-day.flatpickr-disabled {
+          .flatpickr-day.flatpickr-disabled {
             color: #a1a1aa;
           }
-          .dark .custom-datepicker-wrapper .flatpickr-day.flatpickr-disabled {
+          .dark .flatpickr-day.flatpickr-disabled {
             color: #52525b;
           }
 
-          .custom-datepicker-wrapper .flatpickr-time {
+          .flatpickr-time {
             border-top: 1px solid #e4e4e7;
             margin-top: 0.5rem;
           }
-          .dark .custom-datepicker-wrapper .flatpickr-time {
+          .dark .flatpickr-time {
             border-top: 1px solid #27272a;
           }
         `}</style>
@@ -196,6 +251,9 @@ export const CustomDatePicker = forwardRef<DateTimePickerHandle | undefined, Cus
             'form-input w-full rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-white dark:bg-dark'
           }
           {...props}
+          aria-label={undefined}
+          aria-describedby={undefined}
+          id={fieldId ? `${fieldId}__value` : undefined}
           type="hidden"
         />
       </div>

@@ -1,4 +1,5 @@
 'use client';
+import { SystemDateField } from '@/components/ui/SystemDateField';
 
 import React, { useState, useEffect } from 'react';
 import { SpaStaffSchedule } from '@/types/spa';
@@ -157,7 +158,7 @@ export function ScheduleConfigModal({ staffId, staffName, onClose }: ScheduleCon
                     <div className="col-span-8 grid grid-cols-2 gap-4">
                       <div className="relative">
                         <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                        <input
+                        <SystemDateField
                           type="time"
                           aria-label={`Hora de inicio de ${day.label}`}
                           disabled={!schedule.is_working}
@@ -170,7 +171,7 @@ export function ScheduleConfigModal({ staffId, staffName, onClose }: ScheduleCon
                       </div>
                       <div className="relative">
                         <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                        <input
+                        <SystemDateField
                           type="time"
                           aria-label={`Hora de fin de ${day.label}`}
                           disabled={!schedule.is_working}

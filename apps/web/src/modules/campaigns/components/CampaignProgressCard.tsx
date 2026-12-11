@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/ui/confirm-action';
 import { formatDistanceToNow, differenceInSeconds } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Clock, CheckCircle2, XOctagon, Hourglass, PauseCircle, PlayCircle } from 'lucide-react';
@@ -50,7 +51,7 @@ export function CampaignProgressCard({ campaign }: { campaign: WaCampaign }) {
 
   const handleCancel = async () => {
     if (
-      window.confirm(
+      await confirmAction(
         `¿Seguro que deseas cancelar la campaña "${campaign.name}"?\nSe detendrán los envíos pendientes de inmediato.`,
       )
     ) {
@@ -155,11 +156,7 @@ export function CampaignProgressCard({ campaign }: { campaign: WaCampaign }) {
 
       <div className="flex flex-wrap justify-end gap-3">
         {campaign.status === 'pausada' && (
-          <button
-            onClick={handleResume}
-            disabled={isResuming}
-            className="btn btn-success"
-          >
+          <button onClick={handleResume} disabled={isResuming} className="btn btn-success">
             <PlayCircle size={18} className="mr-2" />
             Reanudar
           </button>

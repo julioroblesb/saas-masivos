@@ -1,5 +1,17 @@
 'use client';
 import { useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { toast } from 'react-hot-toast';
+import { confirmAction } from '@/components/ui/confirm-action';
+import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
+import {
+  checkInVisitAction,
+  rescheduleVisitAction,
+  updateVisitStatusAction,
+} from '../atenciones/actions';
+import { VISIT_LABELS } from '../atenciones/ReceptionVisitList';
+import { formatBusinessDateKey } from '@/lib/business-date';
 import { useModalFocus } from '@/hooks/useModalFocus';
 
 import React, { useState } from 'react';
@@ -13,10 +25,65 @@ interface VisitDetailsModalProps {
   visit: AgendaVisit;
   staffList: AtencionStaff[];
   onClose: () => void;
+  onUpdated: (visit: AgendaVisit) => void;
 }
 
-export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsModalProps) {
+export function VisitDetailsModal({
+  visit,
+  staffList,
+  onClose,
+  onUpdated,
+}: VisitDetailsModalProps) {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [rescheduling, setRescheduling] = useState(false);
+  const [newDate, setNewDate] = useState(visit.visit_date || '');
+  const router = useRouter();
+  const pending = visit.status === 'agendado',
+    attending = visit.status === 'en_curso';
+  const future = formatBusinessDateKey(visit.visit_date) > formatBusinessDateKey(new Date());
+  const change = async (action: 'arrive' | 'reschedule' | 'no_asistio' | 'cancelado') => {
+    if (action === 'no_asistio' || action === 'cancelado') {
+      if (
+        !(await confirmAction(
+          'Se conservará en el historial.',
+          action === 'no_asistio' ? '¿El cliente no asistió?' : '¿Cancelar esta cita?',
+        ))
+      )
+        return;
+    }
+    if (action === 'reschedule' && (!newDate || new Date(newDate).getTime() <= Date.now())) {
+      toast.error('Selecciona una fecha y hora futuras.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const result =
+        action === 'arrive'
+          ? await checkInVisitAction(visit.id)
+          : action === 'reschedule'
+            ? await rescheduleVisitAction(visit.id, newDate)
+            : await updateVisitStatusAction(visit.id, action);
+      if (result.error) {
+        toast.error(result.error);
+        return;
+      }
+      onUpdated({
+        ...visit,
+        status: action === 'arrive' ? 'en_curso' : action === 'reschedule' ? 'agendado' : action,
+        ...(action === 'reschedule' ? { visit_date: newDate, scheduled_date: newDate } : {}),
+      });
+      setRescheduling(false);
+      toast.success(
+        action === 'arrive'
+          ? 'Llegada registrada. El cliente está en atención.'
+          : 'Cita actualizada',
+      );
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
   const dialogRef = useRef<HTMLDivElement>(null);
   useModalFocus(!isProfileModalOpen, dialogRef, onClose);
 
@@ -91,7 +158,7 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
                       visit.status,
                     )}`}
                   >
-                    {visit.status.replace('_', ' ')}
+                    {VISIT_LABELS[visit.status]}
                   </span>
                 </div>
                 {contact?.phone && (
@@ -159,7 +226,96 @@ export function VisitDetailsModal({ visit, staffList, onClose }: VisitDetailsMod
           </div>
 
           {/* Footer */}
-          <div className="p-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-dark-light/50 shrink-0">
+          <div className="p-4 border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50/50 dark:bg-dark-light/50 shrink-0 space-y-2 overflow-y-auto max-h-[48dvh]">
+            {(pending || attending) && (
+              <p className="mb-3 text-sm text-zinc-500">
+                {pending
+                  ? 'Registra la llegada cuando el cliente esté en el salón. La hora de la cita no confirma asistencia.'
+                  : 'Al terminar el servicio, finaliza la atención y registra el pago.'}
+              </p>
+            )}
+            {pending && (
+              <button
+                className="btn btn-primary min-h-11 w-full"
+                disabled={busy || future}
+                onClick={() => change('arrive')}
+              >
+                El cliente llegó
+              </button>
+            )}
+            {pending && future && (
+              <p className="text-xs text-zinc-500">
+                La cita es de otro día. Si vino hoy, reprograma la fecha.
+              </p>
+            )}
+            {attending && (
+              <Link
+                className="btn btn-primary min-h-11 w-full"
+                href={`/dashboard/atenciones?visit=${visit.id}&action=finish`}
+              >
+                Finalizar y cobrar
+              </Link>
+            )}
+            {(pending || attending) && (
+              <button
+                className="btn btn-outline-secondary min-h-11 w-full"
+                disabled={busy}
+                onClick={() => setRescheduling(!rescheduling)}
+              >
+                Reprogramar
+              </button>
+            )}
+            {rescheduling && (
+              <div className="space-y-3 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+                <label htmlFor="reschedule-date" className="text-sm font-semibold">
+                  Nueva fecha y hora
+                </label>
+                <CustomDatePicker
+                  id="reschedule-date"
+                  aria-label="Nueva fecha y hora"
+                  enableTime
+                  value={newDate}
+                  onChangeDate={setNewDate}
+                />
+                <p className="text-xs text-zinc-500">
+                  Se conserva el servicio y especialista; se comprueba que el horario no se cruce
+                  con otra cita.
+                </p>
+                <button
+                  className="btn btn-primary min-h-11 w-full"
+                  disabled={busy}
+                  onClick={() => change('reschedule')}
+                >
+                  Guardar nueva fecha
+                </button>
+              </div>
+            )}
+            {pending && (
+              <button
+                className="btn btn-outline-secondary min-h-11 w-full"
+                disabled={busy || future}
+                onClick={() => change('no_asistio')}
+              >
+                No asistió
+              </button>
+            )}
+            {(pending || attending) && (
+              <button
+                className="btn btn-outline-secondary min-h-11 w-full"
+                disabled={busy}
+                onClick={() => change('cancelado')}
+              >
+                Cancelar cita
+              </button>
+            )}
+            {(attending || visit.status === 'completado') && (
+              <Link
+                className="btn btn-outline-secondary min-h-11 w-full"
+                href={`/dashboard/atenciones?visit=${visit.id}&action=extra`}
+              >
+                Agregar otro servicio a este cliente
+              </Link>
+            )}
             <button
               type="button"
               onClick={() => setIsProfileModalOpen(true)}

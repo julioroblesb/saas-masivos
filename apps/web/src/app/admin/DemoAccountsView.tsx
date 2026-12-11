@@ -1,4 +1,6 @@
 'use client';
+import { DemoDeliverySettings, type DemoDeliveryConfig } from './DemoDeliverySettings';
+import { SystemSelect } from '@/components/ui/SystemSelect';
 
 import { useState, useMemo } from 'react';
 import { purgeDemoTenants, updateDemoLeadStatus } from './actions';
@@ -16,20 +18,22 @@ import {
 } from 'lucide-react';
 import { evaluateTenantAccess } from '@/domain/subscriptions/evaluate-tenant-access';
 import type { ExtendedCompany } from './RealClientsView';
-import {
-  DemoMessageTemplatesEditor,
-  type DemoMessageTemplate,
-} from './DemoMessageTemplatesEditor';
+import { DemoMessageTemplatesEditor, type DemoMessageTemplate } from './DemoMessageTemplatesEditor';
 
 interface DemoAccountsViewProps {
   companies: ExtendedCompany[];
   messageTemplates: DemoMessageTemplate[];
+  deliveryConfig: DemoDeliveryConfig;
 }
 
 type FilterState = 'todas' | 'activas' | 'vencidas';
 const PAGE_SIZE = 25;
 
-export function DemoAccountsView({ companies, messageTemplates }: DemoAccountsViewProps) {
+export function DemoAccountsView({
+  companies,
+  messageTemplates,
+  deliveryConfig,
+}: DemoAccountsViewProps) {
   const router = useRouter();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<FilterState>('todas');
@@ -177,6 +181,7 @@ export function DemoAccountsView({ companies, messageTemplates }: DemoAccountsVi
 
   return (
     <div className="space-y-4">
+      <DemoDeliverySettings config={deliveryConfig} />
       <DemoMessageTemplatesEditor templates={messageTemplates} />
 
       {/* Search, Filter Pills & Counter */}
@@ -364,7 +369,7 @@ export function DemoAccountsView({ companies, messageTemplates }: DemoAccountsVi
                         {company.demo_lead?.industry || '-'}
                       </td>
                       <td className="py-3.5 px-4">
-                        <select
+                        <SystemSelect
                           value={company.demo_lead?.lead_status ?? 'demo'}
                           disabled={updatingLeadId === company.id}
                           onChange={(event) =>
@@ -379,7 +384,7 @@ export function DemoAccountsView({ companies, messageTemplates }: DemoAccountsVi
                           <option value="demo">Demo</option>
                           <option value="client">Cliente</option>
                           <option value="declined">Descartado</option>
-                        </select>
+                        </SystemSelect>
                       </td>
                       <td className="py-3.5 px-4">
                         {access.allowed ? (

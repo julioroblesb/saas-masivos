@@ -1,4 +1,6 @@
 'use client';
+import { SystemSelect } from '@/components/ui/SystemSelect';
+import { SystemDateField } from '@/components/ui/SystemDateField';
 
 import { Banknote, CalendarClock, CreditCard, Hash } from 'lucide-react';
 import { paymentMethodOptions } from '@/domain/payments/payment-methods';
@@ -16,8 +18,7 @@ export interface PaymentDraft {
 }
 
 export function toLocalDateTimeValue(date = new Date()): string {
-  const timezoneOffset = date.getTimezoneOffset() * 60_000;
-  return new Date(date.getTime() - timezoneOffset).toISOString().slice(0, 16);
+  return date.toISOString();
 }
 
 export function createPaymentDraft(
@@ -147,7 +148,7 @@ export function PaymentCaptureFields({
               <CreditCard aria-hidden="true" className="h-4 w-4 text-primary" />
               Método de pago
             </label>
-            <select
+            <SystemSelect
               id="payment-method"
               className="form-select min-h-11 w-full rounded-xl border-black-light bg-white text-base dark:border-dark-light dark:bg-dark"
               value={draft.method}
@@ -165,7 +166,7 @@ export function PaymentCaptureFields({
                   {method.label}
                 </option>
               ))}
-            </select>
+            </SystemSelect>
           </div>
 
           {requiresOperationReference(draft.method) && (
@@ -203,7 +204,7 @@ export function PaymentCaptureFields({
               <CalendarClock aria-hidden="true" className="h-4 w-4 text-primary" />
               Fecha y hora del pago
             </label>
-            <input
+            <SystemDateField
               id="payment-date"
               type="datetime-local"
               required

@@ -8,6 +8,28 @@ export type Database = {
   };
   public: {
     Tables: {
+      platform_demo_settings: {
+        Row: {
+          singleton: boolean;
+          sender_company_id: string | null;
+          messages_enabled: boolean;
+          updated_at: string;
+        };
+        Insert: {
+          singleton?: boolean;
+          sender_company_id?: string | null;
+          messages_enabled?: boolean;
+          updated_at?: string;
+        };
+        Update: {
+          singleton?: boolean;
+          sender_company_id?: string | null;
+          messages_enabled?: boolean;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+
       app_audit_events: {
         Row: {
           actor_id: string | null;
@@ -1392,6 +1414,9 @@ export type Database = {
       };
     };
     Functions: {
+      rpc_check_in_visit: { Args: { p_visit_id: string }; Returns: Json };
+      rpc_register_visit_with_payment: { Args: { p_visit: Json; p_payment: Json }; Returns: Json };
+
       auth_company_id: { Args: never; Returns: string };
       auth_role: { Args: never; Returns: string };
       check_visit_overlap: {

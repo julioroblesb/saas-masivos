@@ -1003,3 +1003,5 @@ img.dark-img {
     transition-duration: 0.01ms !important;
   }
 }
+
+.renova-confirm-dialog::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(4px); }

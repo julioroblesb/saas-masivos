@@ -1,3 +1,4 @@
+import { confirmAction } from '@/components/ui/confirm-action';
 import { crmToast } from '../../../hooks/useToast';
 import { useState, useRef, useEffect } from 'react';
 import {
@@ -74,11 +75,11 @@ export function MarketingContactsManager() {
   const mouseDownOnBackdropBatch = useRef(false);
   const mouseDownOnBackdropDeleteTag = useRef(false);
 
-  const handleDeleteByTag = () => {
+  const handleDeleteByTag = async () => {
     if (!deleteTagText.trim()) return;
     const tag = deleteTagText.trim();
     if (
-      window.confirm(
+      await confirmAction(
         `¿Estás seguro de eliminar TODOS los contactos que tengan la etiqueta "${tag}"? Esta acción no se puede deshacer.`,
       )
     ) {
@@ -273,8 +274,9 @@ export function MarketingContactsManager() {
                 <td className="text-right">
                   <button
                     className="p-1.5 rounded-lg text-danger hover:bg-danger/10 transition-colors"
-                    onClick={() => {
-                      if (window.confirm('¿Eliminar este contacto?')) deleteContact.mutate(c.id);
+                    onClick={async () => {
+                      if (await confirmAction('¿Eliminar este contacto?'))
+                        deleteContact.mutate(c.id);
                     }}
                   >
                     <Trash2 size={14} />

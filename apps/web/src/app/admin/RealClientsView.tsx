@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '@/components/ui/confirm-action';
 
 import { useState, useMemo } from 'react';
 import { EditTenantModal } from './EditTenantModal';
@@ -111,9 +112,9 @@ export function RealClientsView({ companies }: RealClientsViewProps) {
 
   const handleCancelAccess = async (id: string, name: string) => {
     if (
-      !confirm(
+      !(await confirmAction(
         `¿Confirmas cancelar el acceso del cliente real "${name}"? Sus datos e historial se conservarán intactos.`,
-      )
+      ))
     ) {
       return;
     }

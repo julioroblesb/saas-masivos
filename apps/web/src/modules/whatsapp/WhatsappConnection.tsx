@@ -1,16 +1,10 @@
 'use client';
+import { confirmAction } from '@/components/ui/confirm-action';
 
 import { useCallback, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  AlertCircle,
-  CheckCircle2,
-  Loader2,
-  QrCode,
-  RefreshCw,
-  Smartphone,
-} from 'lucide-react';
+import { AlertCircle, CheckCircle2, Loader2, QrCode, RefreshCw, Smartphone } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,12 +39,7 @@ interface InstanceResponse {
   error?: string;
 }
 
-const ACTIVE_STATES = new Set([
-  'conectando',
-  'esperando_qr',
-  'generando_qr',
-  'provisionando',
-]);
+const ACTIVE_STATES = new Set(['conectando', 'esperando_qr', 'generando_qr', 'provisionando']);
 
 const RECOVERY_INTERVAL_MS = 3_000;
 const RECOVERY_MAX_ATTEMPTS = 15; // 15 × 3s = 45s
@@ -221,8 +210,8 @@ export function WhatsappConnection({ companyId }: WhatsappConnectionProps) {
           type="button"
           variant="destructive"
           disabled={isBusy || isDemo}
-          onClick={() => {
-            if (window.confirm('¿Deseas desvincular WhatsApp y detener las campañas?')) {
+          onClick={async () => {
+            if (await confirmAction('¿Deseas desvincular WhatsApp y detener las campañas?')) {
               disconnectSession.mutate();
             }
           }}

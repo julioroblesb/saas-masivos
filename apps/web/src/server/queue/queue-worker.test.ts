@@ -65,6 +65,28 @@ function provider(
 }
 
 describe('QueueWorker', () => {
+  it('delivers a care image and caption with the media provider and records its receipt', async () => {
+    const image = {
+      ...item,
+      media_url: 'https://storage.local.test/spa-media/tenant/care.png',
+      message: 'Cuidados del servicio',
+    };
+    const repo = repository({ claim: vi.fn(async () => image) });
+    const whatsapp = provider();
+    const worker = new QueueWorker(repo, whatsapp, { now: () => now });
+    await expect(worker.processCompany(session, 'care-image')).resolves.toMatchObject({
+      outcome: 'sent',
+    });
+    expect(whatsapp.sendMedia).toHaveBeenCalledWith(
+      session.evolution_instance_name,
+      image.phone,
+      image.media_url,
+      image.message,
+    );
+    expect(whatsapp.sendText).not.toHaveBeenCalled();
+    expect(repo.complete).toHaveBeenCalledWith(image.id, 'care-image', 'provider-123');
+  });
+
   it('claims, sends and completes one item without sleeping', async () => {
     const repo = repository();
     const whatsapp = provider();

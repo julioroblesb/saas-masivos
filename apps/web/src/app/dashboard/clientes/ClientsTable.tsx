@@ -1,4 +1,5 @@
 'use client';
+import { SystemSelect } from '@/components/ui/SystemSelect';
 
 import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
 import { filterClientList, type ClientSort } from '@/lib/client-list';
@@ -365,7 +366,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
           </p>
           <label className="flex items-center gap-2 text-sm text-muted">
             Ordenar por
-            <select
+            <SystemSelect
               className="rounded-lg border border-black-light bg-transparent px-2 py-2 text-sm dark:border-dark-light"
               value={sort}
               onChange={(event) => {
@@ -376,7 +377,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
               <option value="name">Nombre</option>
               <option value="recent">Visita más reciente</option>
               <option value="spent">Mayor consumo</option>
-            </select>
+            </SystemSelect>
           </label>
         </div>
       </div>

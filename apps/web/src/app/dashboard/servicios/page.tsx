@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '@/components/ui/confirm-action';
 
 import React, { useCallback, useRef, useState } from 'react';
 import { useModalFocus } from '@/hooks/useModalFocus';
@@ -78,6 +79,14 @@ export default function SpaServicesPage() {
     const file = e.target.files?.[0];
     if (!file || !companyId) return;
 
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error('Usa una imagen JPG, PNG o WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('La imagen debe pesar como máximo 5 MB.');
+      return;
+    }
     setUploadingImage(true);
     try {
       const fileExt = file.name.split('.').pop();
@@ -160,7 +169,7 @@ export default function SpaServicesPage() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Seguro que deseas archivar este servicio?')) return;
+    if (!(await confirmAction('¿Seguro que deseas archivar este servicio?'))) return;
     try {
       const { error } = await supabase
         .from('spa_services')
@@ -237,7 +246,7 @@ export default function SpaServicesPage() {
           visibleItems.map((service) => (
             <div
               key={service.id}
-              className="group relative flex flex-col p-3 rounded-2xl border border-black-light/30 dark:border-dark-dark-light bg-white/40 dark:bg-dark-light/10 hover:border-black-light/60 dark:hover:border-dark-light transition-colors min-h-[140px]"
+              className="group relative flex min-h-[220px] flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-dark"
             >
               {/* Top Section: Title & Actions overlay */}
               <div className="flex justify-between items-start gap-2 mb-2">
@@ -279,11 +288,28 @@ export default function SpaServicesPage() {
                 {service.description || 'Sin descripción detallada.'}
               </p>
 
+              <div className="mb-4 flex flex-wrap gap-2">
+                <span className="rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                  {service.care_instructions
+                    ? 'Cuidados configurados'
+                    : 'Sin indicaciones de cuidado'}
+                </span>
+                {service.care_image_url && (
+                  <a
+                    href={service.care_image_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary"
+                  >
+                    Ver imagen de cuidados
+                  </a>
+                )}
+              </div>
               {/* Bottom Section: Price & Follow-up */}
               <div className="mt-auto flex flex-col gap-1 border-t border-black-light/20 dark:border-dark-light/30 pt-2">
                 <div className="flex items-baseline gap-1">
                   <span className="text-xs font-semibold text-zinc-400">S/</span>
-                  <span className="text-lg font-bold tracking-tight text-black dark:text-white">
+                  <span className="text-2xl font-bold tabular-nums tracking-tight text-black dark:text-white">
                     {service.price}
                   </span>
                   {service.promo_price && (
@@ -504,7 +530,7 @@ export default function SpaServicesPage() {
                             <input
                               type="file"
                               className="sr-only"
-                              accept="image/*"
+                              accept="image/jpeg,image/png,image/webp"
                               onChange={handleImageUpload}
                               disabled={uploadingImage}
                             />

@@ -151,16 +151,14 @@ test.describe('real database user journeys', () => {
     await dialog.getByLabel('Nombre del Servicio *', { exact: true }).fill(name);
     await dialog.locator('input[type="number"]').first().fill('125');
     await dialog.getByLabel('Descripción').fill('Servicio de prueba local');
-    await dialog
-      .locator('input[type="file"]')
-      .setInputFiles({
-        name: 'care.png',
-        mimeType: 'image/png',
-        buffer: Buffer.from(
-          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1L0AAAAASUVORK5CYII=',
-          'base64',
-        ),
-      });
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: 'care.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1L0AAAAASUVORK5CYII=',
+        'base64',
+      ),
+    });
     await expect(dialog.getByRole('img', { name: 'Vista previa de cuidados' })).toBeVisible();
     await expect
       .poll(async () =>
@@ -183,8 +181,66 @@ test.describe('real database user journeys', () => {
       .eq('name', name)
       .single();
     expect(stored.data?.price).toBe(150);
+    expect(stored.data?.care_image_url).toContain('/storage/v1/object/public/spa-media/');
+    expect((await page.request.get(stored.data!.care_image_url)).status()).toBe(200);
+    const settings = (await db.from('companies').select('settings').eq('id', companyId).single())
+      .data!.settings;
+    const owner = createClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+      auth: { persistSession: false },
+    });
+    expect(
+      (
+        await owner.auth.signInWithPassword({
+          email: 'owner-a@local.test',
+          password: 'LocalTest123!',
+        })
+      ).error,
+    ).toBeNull();
+    try {
+      await db
+        .from('companies')
+        .update({
+          settings: {
+            ...settings,
+            auto_messages: { ...settings.auto_messages, careEnabled: true, followUpEnabled: false },
+          },
+        })
+        .eq('id', companyId);
+      const visit = await db
+        .from('spa_visits')
+        .insert({
+          company_id: companyId,
+          contact_id: '00000000-0000-4000-8000-000000000010',
+          service_id: stored.data!.id,
+          price_charged: 150,
+          status: 'en_curso',
+          visit_date: new Date().toISOString(),
+        })
+        .select()
+        .single();
+      expect(visit.error).toBeNull();
+      const completed = await owner.rpc('rpc_complete_visit_with_payment', {
+        p_visit_id: visit.data!.id,
+        p_initial_payment: 150,
+        p_payment_method: 'efectivo',
+        p_payment_date: new Date().toISOString(),
+        p_idempotency_key: `care-image-${runId}`,
+      });
+      expect(completed.error).toBeNull();
+      const outbox = await db
+        .from('crm_wa_queue')
+        .select('media_url')
+        .eq('visit_id', visit.data!.id)
+        .eq('media_url', stored.data!.care_image_url);
+      expect(outbox.error).toBeNull();
+      expect(outbox.data).toHaveLength(1);
+    } finally {
+      await db.from('companies').update({ settings }).eq('id', companyId);
+    }
+
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: `Archivar ${name}`, exact: true }).click();
+    await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect
       .poll(
         async () =>
@@ -225,8 +281,10 @@ test.describe('real database user journeys', () => {
     ).toHaveLength(7);
     await page.getByRole('button', { name: `Configurar horario de ${name}` }).click();
     await expect(dialog.getByRole('heading', { name: 'Horario de Disponibilidad' })).toBeVisible();
-    await dialog.getByLabel('Hora de inicio de Lunes', { exact: true }).fill('10:00');
-    await dialog.getByLabel('Hora de inicio de Lunes', { exact: true }).press('Tab');
+    await dialog.getByLabel('Hora de inicio de Lunes', { exact: true }).click();
+    await page.locator('.flatpickr-calendar.open .flatpickr-hour').fill('10');
+    await page.locator('.flatpickr-calendar.open .flatpickr-hour').press('Tab');
+    await page.keyboard.press('Escape');
     await expect(dialog.getByLabel('Hora de inicio de Lunes', { exact: true })).toHaveValue(
       '10:00',
     );
@@ -282,14 +340,13 @@ test.describe('real database user journeys', () => {
     expect(visit.error).toBeNull();
     await login(page);
     await page.goto('/dashboard/atenciones');
-    await page.getByRole('button', { name: /^Próximas/ }).click();
-    await page.getByPlaceholder('Buscar por cliente o servicio...').fill(name);
-    await page.getByRole('button', { name: 'Atender', exact: true }).click();
+    await page.getByPlaceholder('Nombre, DNI, celular o servicio...').fill(name);
+    await page.getByRole('button', { name: 'El cliente llegó', exact: true }).click();
+    await page.getByRole('button', { name: 'Finalizar y cobrar', exact: true }).click();
     await page.getByRole('button', { name: 'Abono parcial', exact: true }).click();
     await page.locator('#payment-amount').fill('40');
-    await page
-      .locator('input[type="date"]:visible')
-      .fill(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10));
+    await page.getByLabel('Fecha de cobro del saldo', { exact: true }).click();
+    await page.locator('.flatpickr-calendar.open .flatpickr-day.today').click();
     await page.getByRole('button', { name: 'Finalizar Atención', exact: true }).click();
     await expect
       .poll(
@@ -407,6 +464,7 @@ test.describe('real database user journeys', () => {
       .fill('Mensaje local de prueba.');
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Iniciar Campaña' }).click();
+    await page.getByRole('button', { name: 'Sí, iniciar campaña', exact: true }).click();
     await expect(page.getByRole('heading', { name: '¡Campaña Encolada!' })).toBeVisible();
     const campaign = await db
       .from('crm_wa_campaigns')
@@ -435,12 +493,11 @@ test.describe('real database user journeys', () => {
     await page.goto('/dashboard/campanas');
     await page.getByRole('tab', { name: /En curso|Activas/ }).click();
     page.once('dialog', (dialog) => dialog.accept());
-    const card = page
-      .locator('div')
-      .filter({
-        has: page.getByRole('heading', { name: `Campaña Auditoría ${runId}`, exact: true }),
-      });
+    const card = page.locator('div').filter({
+      has: page.getByRole('heading', { name: `Campaña Auditoría ${runId}`, exact: true }),
+    });
     await card.getByRole('button', { name: 'Cancelar', exact: true }).last().click();
+    await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect
       .poll(
         async () =>
@@ -555,6 +612,7 @@ test.describe('real database user journeys', () => {
     ).toMatchObject({ success: true, duplicate: true });
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('button', { name: 'Desvincular', exact: true }).click();
+    await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect(
       page.getByRole('button', { name: 'Vincular WhatsApp', exact: true }),
     ).toBeVisible();
@@ -713,6 +771,7 @@ test.describe('real database user journeys', () => {
     await page.screenshot({ path: 'test-results/verified-superadmin.png', fullPage: true });
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByTitle(`Cancelar acceso de Empresa Auditoría Local ${runId}`).click();
+    await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
     await expect
       .poll(
         async () =>
@@ -772,7 +831,8 @@ test.describe('real database user journeys', () => {
       .getByPlaceholder('Buscar por empresa, contacto, teléfono o rubro...')
       .fill(`Demo Admin ${runId}`);
     const status = page.getByRole('combobox', { name: `Estado comercial de Demo Admin ${runId}` });
-    await status.selectOption('client');
+    await status.click();
+    await page.getByRole('option', { name: 'Cliente', exact: true }).click();
     await expect
       .poll(
         async () =>
@@ -785,7 +845,8 @@ test.describe('real database user journeys', () => {
           ).data?.lead_status,
       )
       .toBe('client');
-    await status.selectOption('declined');
+    await status.click();
+    await page.getByRole('option', { name: 'Descartado', exact: true }).click();
     await expect
       .poll(
         async () =>

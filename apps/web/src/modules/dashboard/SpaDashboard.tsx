@@ -65,7 +65,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
     {
       title: 'Ingresos de hoy',
       value: money(metrics.revenue_today || 0),
-      caption: 'Servicios completados',
+      caption: 'Cobros registrados hoy',
       href: '/dashboard/atenciones?view=historial',
     },
     {
@@ -139,9 +139,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
               <h2 id={`${chartId}-title`} className="text-base font-semibold">
                 Así va tu semana
               </h2>
-              <p className="mt-1 text-xs text-muted">
-                Ingresos de servicios completados · últimos 7 días
-              </p>
+              <p className="mt-1 text-xs text-muted">Cobros recibidos · últimos 7 días</p>
             </div>
             <span className="rounded-lg border border-black-light px-2.5 py-1.5 text-xs font-medium text-muted dark:border-dark-light">
               Soles · PEN

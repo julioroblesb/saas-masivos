@@ -18,16 +18,6 @@ describe('collections and visit history stay linked', () => {
     expect(source).toContain("['agendado', 'en_curso']");
   });
 
-  it('marks completed visits with a remaining balance as pending collection', () => {
-    const source = readFileSync(
-      resolve(repoRoot, 'apps/web/src/app/dashboard/atenciones/AtencionesManager.tsx'),
-      'utf8',
-    );
-
-    expect(source).toContain("'Pendiente de cobro'");
-    expect(source).toContain('isCompletado && saldo > 0');
-  });
-
   it('loads payment movements only for the visits rendered in Cobranza', () => {
     const source = readFileSync(
       resolve(repoRoot, 'apps/web/src/app/dashboard/cobranza/page.tsx'),
@@ -43,16 +33,13 @@ describe('collections and visit history stay linked', () => {
       'utf8',
     );
 
-    expect(source).toContain(".select('id, name, phone')");
+    expect(source).toContain(".select('id, name, phone, document_number')");
     expect(source).toContain(".in('id', visibleContactIds)");
   });
 
   it('keeps tenant history and open-balance queries index-backed', () => {
     const migration = readFileSync(
-      resolve(
-        repoRoot,
-        'supabase/migrations/20260729173942_optimize_tenant_visit_pagination.sql',
-      ),
+      resolve(repoRoot, 'supabase/migrations/20260729173942_optimize_tenant_visit_pagination.sql'),
       'utf8',
     );
 

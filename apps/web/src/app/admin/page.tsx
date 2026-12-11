@@ -161,8 +161,30 @@ export default async function AdminPage() {
     ...s,
   }));
 
+  const { data: demoDeliverySettings } = await supabaseAdmin
+    .from('platform_demo_settings')
+    .select('sender_company_id,messages_enabled')
+    .eq('singleton', true)
+    .maybeSingle();
+  const demoDelivery = {
+    senderCompanyId: demoDeliverySettings?.sender_company_id ?? null,
+    messagesEnabled: demoDeliverySettings?.messages_enabled ?? false,
+    senders: (rawCompanies || [])
+      .filter((company) => !company.is_demo && company.status === 'activa')
+      .map((company) => {
+        const session = (rawSessions || []).find((item) => item.company_id === company.id);
+        return {
+          id: company.id,
+          name: company.name,
+          phone: session?.phone_number ?? null,
+          connected: session?.status === 'conectado' && Boolean(session?.evolution_instance_name),
+        };
+      }),
+  };
+
   return (
     <AdminDashboardClient
+      demoDelivery={demoDelivery}
       companies={extendedCompanies}
       waSessions={extendedSessions}
       demoMessageTemplates={(rawDemoMessageTemplates || []) as DemoMessageTemplate[]}

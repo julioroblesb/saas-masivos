@@ -1,4 +1,6 @@
 'use client';
+import { VISIT_LABELS } from '../atenciones/ReceptionVisitList';
+import { SystemSelect } from '@/components/ui/SystemSelect';
 
 import React, { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
@@ -141,7 +143,7 @@ export function AgendaView({
     return (
       !query ||
       normalizeSearch(
-        `${visit.crm_marketing_contacts?.name || ''} ${visit.crm_marketing_contacts?.phone || ''} ${visit.spa_services?.name || ''} ${staffList.find((person) => person.id === visit.staff_id)?.name || ''}`,
+        `${visit.crm_marketing_contacts?.name || ''} ${visit.crm_marketing_contacts?.phone || ''} ${visit.crm_marketing_contacts?.document_number || ''} ${visit.spa_services?.name || ''} ${staffList.find((person) => person.id === visit.staff_id)?.name || ''}`,
       ).includes(query)
     );
   };
@@ -307,7 +309,7 @@ export function AgendaView({
         <label className="sr-only" htmlFor="agenda-staff">
           Especialista
         </label>
-        <select
+        <SystemSelect
           id="agenda-staff"
           className="form-select !w-auto max-w-full"
           value={staffFilter}
@@ -319,7 +321,7 @@ export function AgendaView({
               {person.name}
             </option>
           ))}
-        </select>
+        </SystemSelect>
         {view !== 'calendar' && (
           <div className="flex gap-1" role="group" aria-label="Período de citas">
             {(
@@ -401,9 +403,9 @@ export function AgendaView({
                       <span className={`workspace-status ${getStatusColor(visit.status)}`}>
                         {(
                           {
-                            agendado: 'Agendada',
-                            en_curso: 'En curso',
-                            completado: 'Completada',
+                            agendado: 'Por recibir',
+                            en_curso: 'En atención',
+                            completado: 'Finalizada',
                             cancelado: 'Cancelada',
                             no_asistio: 'No asistió',
                           } as Record<string, string>
@@ -570,12 +572,12 @@ export function AgendaView({
                 return (
                   <div
                     key={colStatus}
-                    className="w-[340px] flex flex-col bg-zinc-50/50 dark:bg-zinc-900/30 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-h-full"
+                    className="w-[300px] flex flex-col bg-zinc-50/50 dark:bg-zinc-900/30 rounded-2xl border border-zinc-200 dark:border-zinc-800 max-h-full"
                   >
                     <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50 dark:bg-zinc-900/50 rounded-t-2xl">
                       <h3 className="font-semibold text-zinc-900 dark:text-white flex items-center gap-2 capitalize">
                         <div className={`w-2.5 h-2.5 rounded-full ${bgHeader} shadow-sm`}></div>
-                        {colStatus.replace('_', ' ')}
+                        {VISIT_LABELS[colStatus]}
                       </h3>
                       <span className="bg-white dark:bg-zinc-800 text-xs font-bold px-2 py-1 rounded-full text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm">
                         {colVisits.length}
@@ -653,6 +655,35 @@ export function AgendaView({
         )}
       </div>
 
+      {view === 'kanban' && (
+        <details className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-dark">
+          <summary className="cursor-pointer text-sm font-semibold">
+            Canceladas y ausencias (
+            {
+              kanbanVisits.filter((visit) => ['cancelado', 'no_asistio'].includes(visit.status))
+                .length
+            }
+            )
+          </summary>
+          <div className="mt-3 space-y-2">
+            {kanbanVisits
+              .filter((visit) => ['cancelado', 'no_asistio'].includes(visit.status))
+              .map((visit) => (
+                <button
+                  key={visit.id}
+                  className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-xl bg-zinc-50 p-3 text-left text-sm dark:bg-zinc-900"
+                  onClick={() => setSelectedVisit(visit)}
+                >
+                  <span>
+                    {visit.crm_marketing_contacts?.name || 'Cliente'} · {visit.spa_services?.name}
+                  </span>
+                  <span>{VISIT_LABELS[visit.status]}</span>
+                </button>
+              ))}
+          </div>
+        </details>
+      )}
+
       {selectedDay && (
         <DayVisitsModal
           date={selectedDay}
@@ -669,6 +700,10 @@ export function AgendaView({
         <VisitDetailsModal
           visit={selectedVisit}
           staffList={staffList}
+          onUpdated={(updated) => {
+            setVisits((previous) => insertVisitInState(previous, updated));
+            setSelectedVisit(updated);
+          }}
           onClose={() => setSelectedVisit(null)}
         />
       )}

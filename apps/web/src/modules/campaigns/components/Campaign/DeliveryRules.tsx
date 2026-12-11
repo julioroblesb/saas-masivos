@@ -6,17 +6,17 @@ export function DeliveryRules({
   setMinDelaySec,
   maxDelaySec,
   setMaxDelaySec,
-  targetContactsCount
+  targetMessageCount,
 }: {
   minDelaySec: number;
   setMinDelaySec: (sec: number) => void;
   maxDelaySec: number;
   setMaxDelaySec: (sec: number) => void;
-  targetContactsCount: number;
+  targetMessageCount: number;
 }) {
   const avgDelay = (minDelaySec + maxDelaySec) / 2;
-  const estimatedSeconds = targetContactsCount * avgDelay;
-  
+  const estimatedSeconds = targetMessageCount * avgDelay;
+
   const formatTime = (seconds: number) => {
     if (seconds === 0) return '0 min';
     if (seconds < 60) return `~${Math.round(seconds)} seg`;
@@ -37,35 +37,48 @@ export function DeliveryRules({
 
       <div className="flex flex-col gap-5 sm:pl-11">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-          Para evitar ser detectado como SPAM, el sistema espera un tiempo aleatorio entre cada mensaje enviado. Configura los rangos de espera aquí.
+          Para evitar ser detectado como SPAM, el sistema espera un tiempo aleatorio entre cada
+          mensaje enviado. Configura los rangos de espera aquí.
         </p>
-        
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Delay Mínimo (segundos)</label>
+            <label
+              htmlFor="campaign-min-delay"
+              className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+            >
+              Pausa mínima (segundos)
+            </label>
             <div className="relative">
               <Timer className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
-              <input 
-                type="number" 
-                min={30} 
+              <input
+                type="number"
+                min={30}
                 max={600}
-                value={minDelaySec} 
-                onChange={e => setMinDelaySec(Number(e.target.value))} 
+                id="campaign-min-delay"
+                value={minDelaySec}
+                onChange={(e) => setMinDelaySec(Number(e.target.value))}
                 onBlur={() => setMinDelaySec(Math.max(30, minDelaySec))}
                 className="w-full rounded-xl border border-slate-200 bg-transparent py-3 pl-9 pr-4 text-base text-slate-900 outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-1 focus:ring-primary/50 dark:border-slate-800 dark:text-white"
               />
             </div>
           </div>
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Delay Máximo (segundos)</label>
+            <label
+              htmlFor="campaign-max-delay"
+              className="text-sm font-semibold text-zinc-700 dark:text-zinc-300"
+            >
+              Pausa máxima (segundos)
+            </label>
             <div className="relative">
               <Timer className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
-              <input 
-                type="number" 
-                min={30} 
+              <input
+                type="number"
+                min={30}
                 max={600}
-                value={maxDelaySec} 
-                onChange={e => setMaxDelaySec(Number(e.target.value))} 
+                id="campaign-max-delay"
+                value={maxDelaySec}
+                onChange={(e) => setMaxDelaySec(Number(e.target.value))}
                 onBlur={() => setMaxDelaySec(Math.max(30, Math.max(minDelaySec, maxDelaySec)))}
                 className="w-full rounded-xl border border-slate-200 bg-transparent py-3 pl-9 pr-4 text-base text-slate-900 outline-none transition-[border-color,box-shadow] duration-200 focus:border-primary focus:ring-1 focus:ring-primary/50 dark:border-slate-800 dark:text-white"
               />
@@ -78,7 +91,12 @@ export function DeliveryRules({
             <Clock size={16} /> Tiempo Estimado de Ejecución
           </h4>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
-            Tomará <strong className="text-slate-800 dark:text-slate-200">{formatTime(estimatedSeconds)}</strong> en despachar los {targetContactsCount} mensajes de esta campaña.
+            Tiempo activo aproximado:{' '}
+            <strong className="text-slate-800 dark:text-slate-200">
+              {formatTime(estimatedSeconds)}
+            </strong>{' '}
+            para {targetMessageCount} mensajes. Los horarios, límites diarios y reintentos pueden
+            alargar el envío.
           </p>
         </div>
       </div>

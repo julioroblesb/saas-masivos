@@ -720,3 +720,59 @@ export async function purgeDemoTenants(data: unknown) {
     return { error: errorMessage(error) };
   }
 }
+
+export async function updateDemoDeliverySettings(input: unknown) {
+  const parsed = z
+    .object({ senderCompanyId: z.string().uuid().nullable(), messagesEnabled: z.boolean() })
+    .safeParse(input);
+  if (!parsed.success) return { error: 'Selecciona un remitente válido' };
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || user.is_anonymous) return { error: 'No autorizado' };
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+  if (profile?.role !== 'super_admin') return { error: 'No autorizado' };
+  const admin = getSupabaseAdmin();
+  if (parsed.data.messagesEnabled && !parsed.data.senderCompanyId)
+    return { error: 'Selecciona el negocio remitente' };
+  if (parsed.data.senderCompanyId) {
+    const { data: company } = await admin
+      .from('companies')
+      .select('id,is_demo,status,subscription_end_at')
+      .eq('id', parsed.data.senderCompanyId)
+      .single();
+    if (
+      !company ||
+      company.is_demo ||
+      company.status !== 'activa' ||
+      !company.subscription_end_at ||
+      new Date(company.subscription_end_at).getTime() <= Date.now()
+    )
+      return { error: 'El remitente debe ser un negocio real activo' };
+  }
+  const { error } = await admin
+    .from('platform_demo_settings')
+    .upsert({
+      singleton: true,
+      sender_company_id: parsed.data.senderCompanyId,
+      messages_enabled: parsed.data.messagesEnabled,
+      updated_at: new Date().toISOString(),
+    });
+  if (error) return { error: error.message };
+  await recordAuditEvent({
+    actorId: user.id,
+    companyId: null,
+    correlationId: crypto.randomUUID(),
+    entityId: parsed.data.senderCompanyId,
+    entityType: 'demo_delivery',
+    eventType: 'superadmin.demo_delivery_updated',
+    metadata: { enabled: parsed.data.messagesEnabled },
+  });
+  revalidatePath('/admin');
+  return { success: true };
+}

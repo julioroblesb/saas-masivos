@@ -21,6 +21,7 @@ export function useModalFocus(
       );
     const frame = requestAnimationFrame(() => (focusable()[0] ?? ref.current)?.focus());
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return;
       const owner =
         event.target instanceof Element ? event.target.closest('[role="dialog"]') : null;
       if (owner && owner !== ref.current) return;
@@ -28,7 +29,7 @@ export function useModalFocus(
       const portal =
         event.target instanceof Element &&
         event.target.closest(
-          '[role="listbox"], [role="combobox"][aria-expanded="true"], [data-slot="dialog-content"], .swal2-container',
+          '[role="listbox"], [role="combobox"][aria-expanded="true"], [data-slot="dialog-content"], .swal2-container, .flatpickr-calendar, .flatpickr-input.active',
         );
       if (portal) return;
       if (event.key === 'Escape') {

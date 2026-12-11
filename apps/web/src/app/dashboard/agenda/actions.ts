@@ -58,7 +58,11 @@ export async function getAgendaData(startDate?: string, endDate?: string) {
       )
       .eq('is_active', true)
       .order('name'),
-    supabase.from('crm_marketing_contacts').select('id, name, phone').order('name'),
+    supabase
+      .from('crm_marketing_contacts')
+      .select('id, name, phone, document_number')
+      .eq('is_archived', false)
+      .order('name'),
     supabase
       .from('spa_staff')
       .select('id, name, role, is_active')

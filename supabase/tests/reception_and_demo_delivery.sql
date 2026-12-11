@@ -1,0 +1,61 @@
+begin;
+select no_plan();
+create temporary table reception_cases(name text primary key,id uuid);
+grant select,insert on reception_cases to authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+set local role authenticated;
+insert into reception_cases select 'arrival',(public.rpc_create_visit('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000020',null,now(),100)->>'visit_id')::uuid;
+select is((select status from public.spa_visits where id=(select id from reception_cases where name='arrival')),'agendado','today is still scheduled until arrival is explicit');
+select lives_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='arrival'))$$,'reception can mark arrival');
+select is((select status from public.spa_visits where id=(select id from reception_cases where name='arrival')),'en_curso','arrival changes shared appointment state');
+select lives_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='arrival'))$$,'double arrival is idempotent');
+select lives_ok($$select public.rpc_reschedule_visit((select id from reception_cases where name='arrival'),now()+interval '1 day')$$,'arrived appointment can be moved to a new day');
+select is((select status from public.spa_visits where id=(select id from reception_cases where name='arrival')),'agendado','rescheduling returns appointment to reception');
+select ok((select visit_date=scheduled_date from public.spa_visits where id=(select id from reception_cases where name='arrival')),'rescheduling synchronizes both timestamps');
+select throws_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='arrival'))$$,'P0001',null,'tomorrow cannot be received as if client arrived today');
+select throws_ok($$select public.rpc_reschedule_visit((select id from reception_cases where name='arrival'),now()-interval '1 day')$$,'P0001',null,'rescheduling into the past is rejected');
+select lives_ok($$select public.rpc_reschedule_visit((select id from reception_cases where name='arrival'),now()+interval '1 minute')$$,'appointment can be moved to today');
+select lives_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='arrival'))$$,'client can arrive at the new reservation');
+select lives_ok($$select public.rpc_complete_visit_with_payment(p_visit_id=>(select id from reception_cases where name='arrival'),p_initial_payment=>40,p_payment_method=>'efectivo',p_idempotency_key=>'reception-partial',p_is_credit=>true,p_debt_due_date=>current_date+3)$$,'partial close records a dated balance');
+select is((select payment_status from public.spa_visits where id=(select id from reception_cases where name='arrival')),'parcial','close is synchronized with collections');
+select is((select (debt_due_date at time zone 'America/Lima')::date from public.spa_visits where id=(select id from reception_cases where name='arrival')),current_date+3,'agreed collection date is retained');
+select throws_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='arrival'))$$,'P0001',null,'completed appointment cannot be received again');
+select throws_ok($$select public.rpc_update_visit(p_visit_id=>(select id from reception_cases where name='arrival'),p_price_charged=>30)$$,'P0001',null,'editing cannot reduce the price below payments');
+select lives_ok($$select public.rpc_add_visit_payment((select id from reception_cases where name='arrival'),60,'efectivo','reception-settle')$$,'balance can be settled in collections');
+select is((select payment_status from public.spa_visits where id=(select id from reception_cases where name='arrival')),'pagado','settlement updates shared payment status');
+select is((select debt_due_date from public.spa_visits where id=(select id from reception_cases where name='arrival')),null::timestamptz,'settlement clears obsolete collection date');
+insert into reception_cases select 'absent',(public.rpc_create_visit('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000020',null,now(),100)->>'visit_id')::uuid;
+select lives_ok($$select public.rpc_set_visit_outcome((select id from reception_cases where name='absent'),'no_asistio')$$,'reception can record no-show');
+select throws_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='absent'))$$,'P0001',null,'no-show cannot be received without a new booking');
+select throws_ok($$select public.rpc_register_visit_with_payment('{"new_contact":{"name":"Rolled back","phone":"979987654"},"service_id":"00000000-0000-4000-8000-000000000020","scheduled_date":"2026-01-01T15:00:00Z","price_charged":100}', '{"initial_payment":100,"payment_method":"yape","idempotency_key":"invalid-historical-operation"}')$$,'P0001',null,'invalid historical payment rolls back entire registration');
+select is((select count(*) from public.crm_marketing_contacts where phone_normalized='51979987654'),0::bigint,'failed historical payment does not leave a new client');
+select throws_ok($$select * from public.platform_demo_settings$$,'42501',null,'ordinary tenant cannot read global sender settings');
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
+select throws_ok($$select public.rpc_check_in_visit((select id from reception_cases where name='absent'))$$,'42501',null,'another tenant cannot receive an appointment');
+reset role;
+select set_config('request.jwt.claim.sub','',true);
+select ok(not has_function_privilege('anon','public.rpc_check_in_visit(uuid)','execute'),'anonymous visitors cannot receive salon clients');
+
+-- The chosen sender is independent of the company used as the data template.
+update public.platform_demo_settings set sender_company_id='00000000-0000-4000-8000-000000000002',messages_enabled=true;
+update public.wa_sessions set status='desconectado' where company_id='00000000-0000-4000-8000-000000000002';
+insert into auth.users(id,aud,role,email,is_anonymous) values
+ ('10000000-0000-4000-8000-000000000111','authenticated','authenticated','demo-offline@local.test',true),
+ ('10000000-0000-4000-8000-000000000112','authenticated','authenticated','demo-online@local.test',true),
+ ('10000000-0000-4000-8000-000000000113','authenticated','authenticated','demo-disabled@local.test',true);
+create temporary table delivery_results(name text,result jsonb);
+insert into delivery_results values('offline',public.rpc_create_demo_from_lead('3c3cb849-06c8-4250-b4cf-9375422684a6','10000000-0000-4000-8000-000000000111','Demo Offline','Persona Prueba','979987651','Salón',true));
+select is((select (result->>'welcome_queued')::boolean from delivery_results where name='offline'),false,'disconnected sender does not claim the welcome was queued');
+select is((select result->>'message_delivery' from delivery_results where name='offline'),'sender_disconnected','demo reports actual disconnected sender');
+select ok(exists(select 1 from public.profiles where id='10000000-0000-4000-8000-000000000111'),'offline WhatsApp does not prevent isolated demo access');
+insert into public.wa_sessions(company_id,status,evolution_instance_name) values('00000000-0000-4000-8000-000000000002','conectado','local_demo_sender_fixture') on conflict(company_id) do update set status='conectado',evolution_instance_name=excluded.evolution_instance_name;
+insert into delivery_results values('online',public.rpc_create_demo_from_lead('3c3cb849-06c8-4250-b4cf-9375422684a6','10000000-0000-4000-8000-000000000112','Demo Online','Persona Prueba','979987652','Salón',true));
+select is((select (result->>'welcome_queued')::boolean from delivery_results where name='online'),true,'connected configured sender queues demonstration');
+select is((select q.company_id from public.demo_leads l join public.crm_wa_queue q on q.id=l.welcome_queue_id where l.auth_user_id='10000000-0000-4000-8000-000000000112'),'00000000-0000-4000-8000-000000000002'::uuid,'welcome belongs to configured sender, not data template');
+select ok((select c.is_demo from public.profiles p join public.companies c on c.id=p.company_id where p.id='10000000-0000-4000-8000-000000000112'),'sender selection preserves isolated demo tenant');
+update public.platform_demo_settings set messages_enabled=false;
+insert into delivery_results values('disabled',public.rpc_create_demo_from_lead('3c3cb849-06c8-4250-b4cf-9375422684a6','10000000-0000-4000-8000-000000000113','Demo Disabled','Persona Prueba','979987653','Salón',true));
+select is((select result->>'message_delivery' from delivery_results where name='disabled'),'disabled','global opt-out prevents demo messages');
+select is((select (result->>'welcome_queued')::boolean from delivery_results where name='disabled'),false,'disabled demo does not claim an outgoing message');
+select * from finish();
+rollback;

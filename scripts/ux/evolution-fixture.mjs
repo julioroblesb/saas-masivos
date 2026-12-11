@@ -2,6 +2,7 @@
 import http from 'node:http';
 const states = new Map();
 let sent = 0;
+const deliveries = [];
 const qr =
   'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1L0AAAAASUVORK5CYII=';
 http
@@ -15,7 +16,7 @@ http
       res.end(JSON.stringify(value));
     };
     if (path === '/health') return respond(200, { fixture: true });
-    if (path === '/fixture/state') return respond(200, { sent });
+    if (path === '/fixture/state') return respond(200, { sent, deliveries });
     if (path.startsWith('/fixture/open/')) {
       states.set(path.split('/').at(-1), 'open');
       return respond(200, { fixture: true });
@@ -44,6 +45,7 @@ http
     }
     if (path.startsWith('/message/send')) {
       sent++;
+      deliveries.push({ path, body });
       return respond(200, { key: { id: `local-receipt-${sent}` } });
     }
     return respond(404, { message: 'Unsupported fixture route' });

@@ -1,4 +1,5 @@
 'use client';
+import { confirmAction } from '@/components/ui/confirm-action';
 
 import { useState } from 'react';
 import { formatBusinessDateTime } from '@/lib/business-date';
@@ -145,7 +146,7 @@ export default function MensajeriaView() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('¿Seguro que deseas cancelar este mensaje?')) return;
+    if (!(await confirmAction('¿Seguro que deseas cancelar este mensaje?'))) return;
     try {
       const { error } = await supabase.rpc('rpc_manage_queue_message', {
         p_message_id: id,

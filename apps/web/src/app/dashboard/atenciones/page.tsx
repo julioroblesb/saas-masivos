@@ -15,23 +15,17 @@ export default async function AtencionesPage({
     historyPage?: string;
     historyPageSize?: string;
     view?: string;
+    visit?: string;
+    action?: string;
   }>;
 }) {
-  const { startDate, endDate, historyPage, historyPageSize, view } = await searchParams;
+  const { startDate, endDate, historyPage, historyPageSize, view, visit, action } =
+    await searchParams;
   const parsedHistoryPage = Math.max(1, Number.parseInt(historyPage || '1', 10) || 1);
   const requestedPageSize = Number.parseInt(historyPageSize || '10', 10) || 10;
   const parsedHistoryPageSize = [10, 25, 50].includes(requestedPageSize) ? requestedPageSize : 10;
   const { services, visits, contacts, staff, paymentMethods, historyTotal, visitCounts, error } =
-    await getAtencionesData(startDate, endDate, parsedHistoryPage, parsedHistoryPageSize);
-  const managerDataVersion = [
-    parsedHistoryPage,
-    parsedHistoryPageSize,
-    contacts.length,
-    services.length,
-    ...visits.map(
-      (visit) => `${visit.id}:${visit.status}:${visit.payment_status}:${visit.amount_paid ?? 0}`,
-    ),
-  ].join('|');
+    await getAtencionesData(startDate, endDate, parsedHistoryPage, parsedHistoryPageSize, visit);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
@@ -48,7 +42,9 @@ export default async function AtencionesPage({
         <SectionError />
       ) : (
         <AtencionesManager
-          key={managerDataVersion}
+          key={`${view || 'activas'}:${parsedHistoryPage}:${parsedHistoryPageSize}:${visit || ''}:${action || ''}`}
+          focusVisitId={visit}
+          focusAction={action}
           initialVisits={visits}
           services={services}
           contacts={contacts}

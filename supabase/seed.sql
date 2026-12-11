@@ -285,3 +285,6 @@ insert into public.spa_services(id,company_id,name,price,is_active)
 values('00000000-0000-4000-8000-000000000120','3c3cb849-06c8-4250-b4cf-9375422684a6','Servicio de muestra local',100,true) on conflict do nothing;
 insert into public.crm_marketing_contacts(id,company_id,name,phone)
 values('00000000-0000-4000-8000-000000000110','3c3cb849-06c8-4250-b4cf-9375422684a6','Cliente de muestra local','51966000001') on conflict do nothing;
+
+-- Local demo sender uses only the synthetic local template account.
+update public.platform_demo_settings set sender_company_id = '3c3cb849-06c8-4250-b4cf-9375422684a6' where singleton=true and sender_company_id is null;

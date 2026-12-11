@@ -129,7 +129,6 @@ export function extractEvolutionQr(payload: unknown): string | null {
   );
 }
 
-
 export class EvolutionWhatsAppProvider implements WhatsAppProvider {
   private readonly fetcher: typeof fetch;
   private readonly loadConfig: () => EvolutionConfig;
@@ -261,9 +260,39 @@ export class EvolutionWhatsAppProvider implements WhatsAppProvider {
       : instanceName;
 
     if (!validatePublicMediaUrl(mediaUrl, tenantId)) {
-      throw invalidInput('La URL del archivo multimedia no es válida o no pertenece a esta empresa');
+      throw invalidInput(
+        'La URL del archivo multimedia no es válida o no pertenece a esta empresa',
+      );
     }
 
+    const fileName = decodeURIComponent(new URL(mediaUrl).pathname.split('/').pop() || 'archivo');
+    const extension = fileName.split('.').pop()?.toLowerCase() || '';
+    const mimeTypes: Record<string, string> = {
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      png: 'image/png',
+      webp: 'image/webp',
+      mp4: 'video/mp4',
+      mov: 'video/quicktime',
+      pdf: 'application/pdf',
+      mp3: 'audio/mpeg',
+      m4a: 'audio/mp4',
+      aac: 'audio/aac',
+      ogg: 'audio/ogg',
+      oga: 'audio/ogg',
+      opus: 'audio/ogg',
+      webm: 'audio/webm',
+      wav: 'audio/wav',
+      flac: 'audio/flac',
+    };
+    const mimetype = mimeTypes[extension] || 'application/octet-stream';
+    const mediatype = mimetype.startsWith('image/')
+      ? 'image'
+      : mimetype.startsWith('video/')
+        ? 'video'
+        : mimetype.startsWith('audio/')
+          ? 'audio'
+          : 'document';
     const payload = await this.request(
       `/message/sendMedia/${encodeURIComponent(parseInstanceName(instanceName))}`,
       {
@@ -271,7 +300,9 @@ export class EvolutionWhatsAppProvider implements WhatsAppProvider {
           method: 'POST',
           body: JSON.stringify({
             number: phoneSchema.parse(number),
-            mediatype: 'image',
+            mediatype,
+            mimetype,
+            fileName,
             media: mediaUrl,
             caption: z.string().max(65_536).parse(caption),
             delay: 2_000,
@@ -366,11 +397,16 @@ export class EvolutionWhatsAppProvider implements WhatsAppProvider {
       if (!response.ok) {
         const rawText = await response.text().catch(() => '');
         const safeBody = rawText.slice(0, 2048);
-        const isCloudflare = safeBody.includes('cf-access') ||
+        const isCloudflare =
+          safeBody.includes('cf-access') ||
           safeBody.includes('cloudflare') ||
           safeBody.includes('CF-Access');
         let providerJson: Record<string, unknown> | null = null;
-        try { providerJson = JSON.parse(safeBody) as Record<string, unknown>; } catch { /* not JSON */ }
+        try {
+          providerJson = JSON.parse(safeBody) as Record<string, unknown>;
+        } catch {
+          /* not JSON */
+        }
         throw errorFromResponse(response.status, endpoint, {
           isCloudflare,
           providerJson,
@@ -446,11 +482,7 @@ interface ErrorContext {
   rawSnippet: string;
 }
 
-function errorFromResponse(
-  status: number,
-  endpoint: string,
-  ctx: ErrorContext,
-): EvolutionApiError {
+function errorFromResponse(status: number, endpoint: string, ctx: ErrorContext): EvolutionApiError {
   if (ctx.isCloudflare && (status === 401 || status === 403)) {
     return new EvolutionApiError(
       'Cloudflare Access bloqueó la solicitud',

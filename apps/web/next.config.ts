@@ -15,6 +15,7 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' blob: data: https://*.supabase.co${configuredSupabaseOrigin ? ` ${configuredSupabaseOrigin}` : ''}`,
+  `media-src 'self' blob: https://*.supabase.co${configuredSupabaseOrigin ? ` ${configuredSupabaseOrigin}` : ''}`,
   "font-src 'self' data:",
   `connect-src 'self' https://*.supabase.co wss://*.supabase.co${
     configuredSupabaseOrigin ? ` ${configuredSupabaseOrigin}` : ''
@@ -31,7 +32,13 @@ const nextConfig: NextConfig = {
   compress: true,
   output: 'standalone',
   images: {
-    unoptimized: !isProduction,
+    // Local production checks use Storage on loopback; keep private-IP image optimization blocked.
+    unoptimized:
+      !isProduction ||
+      Boolean(
+        configuredSupabaseOrigin &&
+        /^http:\/\/(127\.0\.0\.1|localhost)(:|$)/.test(configuredSupabaseOrigin),
+      ),
     remotePatterns: [
       ...(configuredSupabaseOrigin
         ? [new URL(`${configuredSupabaseOrigin}/storage/v1/object/public/spa-media/**`)]

@@ -114,9 +114,6 @@ export default async function CobranzaPage() {
       };
     })
     .filter((d): d is NonNullable<typeof d> => d !== null);
-  const debtsDataVersion = debts
-    .map((debt) => `${debt.id}:${debt.amount_paid}:${debt.payment_status}`)
-    .join('|');
 
   return (
     <div className="flex flex-col h-full animate-in fade-in duration-500">
@@ -126,7 +123,7 @@ export default async function CobranzaPage() {
           <p className="text-zinc-500 mt-1 font-medium">Gestión de deudas y saldos pendientes.</p>
         </div>
       </div>
-      <CobranzaManager key={debtsDataVersion} debts={debts} paymentMethods={configuredMethods} />
+      <CobranzaManager debts={debts} paymentMethods={configuredMethods} />
     </div>
   );
 }

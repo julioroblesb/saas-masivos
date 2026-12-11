@@ -9,6 +9,7 @@ import { addMinutes, isBefore, isAfter, isEqual } from 'date-fns';
 import { formatBusinessDateKey, formatBusinessTime } from '@/lib/business-date';
 import { getStaffAvailabilityAction, createVisitAction } from './actions';
 import type { CreatedVisitData } from './actions';
+import { clientIdentityOption } from '@/lib/client-identity';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { CustomDatePicker } from '@/components/ui/CustomDatePicker';
 import Swal from 'sweetalert2';
@@ -26,6 +27,7 @@ interface NewBookingModalProps {
 }
 
 interface BookingContact {
+  phone?: string | null;
   document_number?: string | null;
   id?: string;
   name?: string | null;
@@ -288,27 +290,17 @@ export function NewBookingModal({
                   <CustomSelect
                     options={contacts
                       .filter((c): c is BookingContact & { id: string } => Boolean(c.id))
-                      .map((c) => ({
-                        value: c.id,
-                        label: `${c.name || 'Sin nombre'} ${c.document_number ? `- DNI: ${c.document_number}` : ''}`,
-                      }))}
+                      .map(clientIdentityOption)}
                     value={
-                      form.contact_id
-                        ? {
-                            value: form.contact_id,
-                            label: `${contacts.find((c) => c.id === form.contact_id)?.name || 'Sin nombre'} ${
-                              contacts.find((c) => c.id === form.contact_id)?.document_number
-                                ? ` - DNI: ${contacts.find((c) => c.id === form.contact_id)?.document_number}`
-                                : ''
-                            }`,
-                          }
+                      contacts.find((c) => c.id === form.contact_id)
+                        ? clientIdentityOption(contacts.find((c) => c.id === form.contact_id)!)
                         : null
                     }
                     onChange={(option) =>
                       setForm({ ...form, contact_id: option ? option.value : '' })
                     }
                     aria-label="Cliente"
-                    placeholder="Selecciona o busca un cliente..."
+                    placeholder="Nombre, DNI o celular..."
                     isSearchable
                     isClearable
                   />

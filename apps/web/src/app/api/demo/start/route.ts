@@ -18,6 +18,7 @@ const resultSchema = z.object({
   success: z.literal(true),
   company_id: z.string().uuid(),
   welcome_queued: z.boolean(),
+  message_delivery: z.enum(['queued', 'disabled', 'sender_disconnected']).optional(),
 });
 
 export async function POST(request: Request) {
@@ -53,10 +54,15 @@ export async function POST(request: Request) {
       .maybeSingle();
 
     if (existingProfile?.company_id) {
+      const { data: lead } = await supabaseAdmin
+        .from('demo_leads')
+        .select('welcome_queue_id')
+        .eq('company_id', existingProfile.company_id)
+        .maybeSingle();
       return NextResponse.json({
         success: true,
         company_id: existingProfile.company_id,
-        welcome_queued: true,
+        welcome_queued: Boolean(lead?.welcome_queue_id),
       });
     }
 

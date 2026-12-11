@@ -7,7 +7,12 @@ import { ArrowUpRight } from 'lucide-react';
 
 export const metadata = { title: 'Resumen' };
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ demoMessage?: string }>;
+}) {
+  const { demoMessage } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -81,6 +86,16 @@ export default async function DashboardPage() {
         <WhatsappConnection companyId={profile?.company_id} />
       </div>
 
+      {user.is_anonymous && demoMessage && (
+        <div
+          role="status"
+          className="mb-5 rounded-2xl border border-zinc-200 bg-white p-4 text-sm dark:border-zinc-800 dark:bg-dark"
+        >
+          {demoMessage === 'queued'
+            ? 'Tu demo está lista. La demostración de WhatsApp está en cola; recibirla depende de la conexión del remitente.'
+            : 'Tu demo está lista para explorar. La demostración por WhatsApp no está disponible ahora porque el remitente está desconectado o los envíos están desactivados.'}
+        </div>
+      )}
       <SpaDashboard metrics={metrics} recentActivity={recentActivity} chartData={chartData} />
     </div>
   );

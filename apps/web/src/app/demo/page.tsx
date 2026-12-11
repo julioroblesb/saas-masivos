@@ -1,7 +1,7 @@
 'use client';
 
 import { FormEvent, useMemo, useState } from 'react';
-import { useRouter } from 'next/navigation';
+
 import { Building2, Loader2, MessageCircle, ShieldCheck, Sparkles, User } from 'lucide-react';
 import { BrandMark } from '@/components/brand/BrandMark';
 import { normalizePeruPhone } from '@/shared/utils/phone';
@@ -25,7 +25,7 @@ export default function DemoLandingPage() {
   const [form, setForm] = useState<DemoForm>(EMPTY_FORM);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter();
+
   const supabase = useMemo(() => createClient(), []);
 
   const updateField = <K extends keyof DemoForm>(field: K, value: DemoForm[K]) => {
@@ -74,8 +74,11 @@ export default function DemoLandingPage() {
         throw new Error(payload.error || 'No se pudo preparar el entorno demo.');
       }
 
-      router.replace('/dashboard');
-      router.refresh();
+      window.location.replace(
+        payload.welcome_queued
+          ? '/dashboard?demoMessage=queued'
+          : '/dashboard?demoMessage=unavailable',
+      );
     } catch (submitError: unknown) {
       setError(
         submitError instanceof Error ? submitError.message : 'No se pudo preparar el entorno demo.',
@@ -114,8 +117,8 @@ export default function DemoLandingPage() {
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 size-5 shrink-0 text-rose-400" />
               <span>
-                Al ingresar enviaremos una sola demostración a tu WhatsApp, como si fueras un
-                cliente que acaba de visitar tu centro de belleza.
+                Si el remitente está conectado, al ingresar prepararemos una demostración por
+                WhatsApp, como si fueras un cliente que acaba de visitar tu centro de belleza.
               </span>
             </div>
           </div>

@@ -2,6 +2,7 @@
 import React, { useId } from 'react';
 import type { Props as SelectProps, StylesConfig } from 'react-select';
 import dynamic from 'next/dynamic';
+import { matchesClientSearch } from '@/lib/client-identity';
 
 // react-select's Emotion insertion tags are unstable across streamed SSR chunks.
 // Render this interactive control in the browser with an identical loading shell.
@@ -16,6 +17,7 @@ const Select = dynamic<SelectProps<CustomSelectOption, false>>(
 export interface CustomSelectOption {
   label: string;
   value: string;
+  searchText?: string;
 }
 
 const customStyles: StylesConfig<CustomSelectOption, false> = {
@@ -108,6 +110,9 @@ export function CustomSelect(props: SelectProps<CustomSelectOption, false>) {
         placeholder="Seleccionar…"
         noOptionsMessage={() => 'No encontramos opciones'}
         loadingMessage={() => 'Cargando opciones…'}
+        filterOption={(option, input) =>
+          matchesClientSearch(option.data.searchText ?? option.label, input)
+        }
         styles={customStyles}
         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
         menuPosition="fixed"
