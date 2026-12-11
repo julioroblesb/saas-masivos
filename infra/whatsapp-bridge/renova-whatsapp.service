@@ -1,0 +1,28 @@
+[Unit]
+Description=CRM Renova isolated WhatsApp connector
+After=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+# The release and runtime paths are pinned on the existing VPS.
+WorkingDirectory=/home/administrator/renova-whatsapp-release-20261211
+EnvironmentFile=/home/administrator/renova-whatsapp-state/.env
+ExecStart=/home/administrator/lr-wa-recovery-20261027/runtime/node-v22.23.4-linux-x64/bin/node --max-old-space-size=160 server.mjs
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=20
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/administrator/renova-whatsapp-state
+MemoryHigh=220M
+MemoryMax=260M
+CPUQuota=60%
+OOMScoreAdjust=500
+
+[Install]
+WantedBy=default.target

@@ -41,6 +41,15 @@ export const evolutionWebhookSchema = z
 
 export type EvolutionWebhook = z.infer<typeof evolutionWebhookSchema>;
 
+export function extractEvolutionConnection(body: EvolutionWebhook) {
+  if (body.event?.toUpperCase().replaceAll('.', '_') !== 'CONNECTION_UPDATE') return null;
+  const state = body.data?.state;
+  if (state !== 'open' && state !== 'connecting' && state !== 'close') return null;
+  const rawPhone = body.data?.phoneNumber;
+  const phone = typeof rawPhone === 'string' ? rawPhone.replace(/\D/g, '') : '';
+  return { state, phone: /^\d{8,20}$/.test(phone) ? phone : null };
+}
+
 export function extractEvolutionPhone(body: EvolutionWebhook): string {
   const jid =
     body.data?.key?.remoteJid ??

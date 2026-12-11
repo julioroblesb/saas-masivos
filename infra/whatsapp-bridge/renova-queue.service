@@ -1,0 +1,17 @@
+[Unit]
+Description=CRM Renova queued WhatsApp delivery
+ConditionPathExists=/home/administrator/renova-whatsapp-state/queue-enabled
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/administrator/renova-whatsapp-release-20261211
+EnvironmentFile=/home/administrator/renova-whatsapp-state/.env
+ExecStart=/home/administrator/lr-wa-recovery-20261027/runtime/node-v22.23.4-linux-x64/bin/node --max-old-space-size=48 queue.mjs
+TimeoutStartSec=75
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+MemoryMax=100M
+CPUQuota=30%

@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { evolutionWebhookSchema, extractEvolutionPhone } from './webhook';
+import { evolutionWebhookSchema, extractEvolutionPhone, extractEvolutionConnection } from './webhook';
 
 describe('Evolution webhook contract', () => {
+  it('recognizes connection events without treating a linked phone as a campaign reply', () => {
+    expect(extractEvolutionConnection({ event: 'connection.update', data: { state: 'open', phoneNumber: '+51 999 888 777' } })).toEqual({ state: 'open', phone: '51999888777' });
+    expect(extractEvolutionConnection({ event: 'CONNECTION_UPDATE', data: { state: 'close' } })).toEqual({ state: 'close', phone: null });
+    expect(extractEvolutionConnection({ event: 'CONNECTION_UPDATE', data: { state: 'unknown' } })).toBeNull();
+    expect(extractEvolutionConnection({ event: 'MESSAGES_UPSERT', data: { state: 'open' } })).toBeNull();
+  });
   it('accepts and normalizes a messages upsert payload', () => {
     const payload = evolutionWebhookSchema.parse({
       event: 'MESSAGES_UPSERT',

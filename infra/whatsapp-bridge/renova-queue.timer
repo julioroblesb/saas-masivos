@@ -1,0 +1,11 @@
+[Unit]
+Description=CRM Renova periodic WhatsApp queue processing
+
+[Timer]
+OnBootSec=60
+OnUnitInactiveSec=20
+AccuracySec=1
+Unit=renova-queue.service
+
+[Install]
+WantedBy=timers.target

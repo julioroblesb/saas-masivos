@@ -112,6 +112,7 @@ interface RequestOptions<T> {
   init?: RequestInit;
   retryRead?: boolean;
   schema?: ZodType<T>;
+  timeoutMs?: number;
 }
 
 export function extractEvolutionQr(payload: unknown): string | null {
@@ -296,6 +297,7 @@ export class EvolutionWhatsAppProvider implements WhatsAppProvider {
     const payload = await this.request(
       `/message/sendMedia/${encodeURIComponent(parseInstanceName(instanceName))}`,
       {
+        timeoutMs: 60_000,
         init: {
           method: 'POST',
           body: JSON.stringify({
@@ -375,7 +377,7 @@ export class EvolutionWhatsAppProvider implements WhatsAppProvider {
   private async executeRequest<T>(endpoint: string, options: RequestOptions<T>): Promise<T> {
     const config = this.loadConfig();
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timeoutId = setTimeout(() => controller.abort(), options.timeoutMs ?? this.timeoutMs);
 
     try {
       const response = await this.fetcher(`${config.apiUrl}${endpoint}`, {

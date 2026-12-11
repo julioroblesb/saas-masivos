@@ -4,7 +4,7 @@ import { getEnv } from '@/config/env';
 import { getSupabaseAdmin } from '@/utils/supabase/admin';
 import { getTenantWebhookSecret } from '@/server/db/webhook-secrets';
 import { secretsMatch } from '@/server/security/secrets';
-import { evolutionWebhookSchema, extractEvolutionPhone } from '@/integrations/evolution/webhook';
+import { evolutionWebhookSchema, extractEvolutionPhone, extractEvolutionConnection } from '@/integrations/evolution/webhook';
 import { createLogger } from '@/server/observability/logger';
 
 const MAX_WEBHOOK_BYTES = 1_000_000;
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   try {
     const { data: session, error: sessionError } = await supabaseAdmin
       .from('wa_sessions')
-      .select('company_id')
+      .select('company_id, connection_started_at')
       .eq('evolution_instance_name', instanceName)
       .maybeSingle();
 
@@ -78,12 +78,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized webhook call' }, { status: 401 });
     }
 
+    const headerCompany = request.headers.get('x-company-id');
+    if (headerCompany && headerCompany !== companyId) {
+      return NextResponse.json({ error: 'Webhook tenant mismatch' }, { status: 403 });
+    }
+
+    const connection = extractEvolutionConnection(body);
+
     if (body.data?.key?.fromMe) {
       return NextResponse.json({ message: 'Ignoring outgoing message' });
     }
 
     const phoneNumber = extractEvolutionPhone(body);
-    if (!phoneNumber) {
+    if (!connection && !phoneNumber) {
       return NextResponse.json({
         message: 'No phone number found in payload, ignoring',
       });
@@ -118,14 +125,26 @@ export async function POST(request: Request) {
 
     claimedEvent = { companyId, eventId };
 
-    const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1_000);
-    const { error: replyError } = await supabaseAdmin.rpc('rpc_mark_campaign_reply', {
-      p_company_id: companyId,
-      p_phone: phoneNumber,
-      p_since: twoDaysAgo.toISOString(),
-    });
-
-    if (replyError) throw replyError;
+    if (connection) {
+      const connected = connection.state === 'open';
+      const { error: updateError } = await supabaseAdmin.from('wa_sessions').update({
+        status: connected ? 'conectado' : connection.state === 'connecting' ? 'conectando' : 'desconectado',
+        ...(connected && connection.phone ? { phone_number: connection.phone } : {}),
+        ...(connection.state === 'close' ? { phone_number: null } : {}),
+        connection_started_at: connected ? session.connection_started_at || new Date().toISOString() : null,
+        last_disconnect_reason: connected ? null : connection.state === 'close' ? 'WhatsApp desvinculado o sesión cerrada' : null,
+        updated_at: new Date().toISOString(),
+      }).eq('company_id', companyId).eq('evolution_instance_name', instanceName);
+      if (updateError) throw updateError;
+    } else {
+      const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1_000);
+      const { error: replyError } = await supabaseAdmin.rpc('rpc_mark_campaign_reply', {
+        p_company_id: companyId,
+        p_phone: phoneNumber,
+        p_since: twoDaysAgo.toISOString(),
+      });
+      if (replyError) throw replyError;
+    }
 
     const { error: completeError } = await supabaseAdmin.rpc('rpc_complete_evolution_webhook', {
       p_company_id: companyId,
