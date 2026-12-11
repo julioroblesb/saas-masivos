@@ -1,0 +1,285 @@
+[
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "agenda",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "agenda",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "agenda",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "moreHit": "Más"
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "agenda",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  }
+]

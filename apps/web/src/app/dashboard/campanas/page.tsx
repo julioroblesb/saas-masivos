@@ -27,7 +27,7 @@ export default async function CampanasPage() {
 
   return (
     <div className="animate-in fade-in duration-500">
-      <div className="mb-6 flex flex-col gap-4 border-b border-black-light/50 pb-6 dark:border-dark-light lg:flex-row lg:items-center lg:justify-between">
+      <div className="mb-4 flex flex-col gap-4 border-b border-black-light/50 pb-4 dark:border-dark-light lg:flex-row lg:items-center lg:justify-between">
         <div>
           <h1 className="type-page-title text-dark dark:text-white-light">Campañas</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted">

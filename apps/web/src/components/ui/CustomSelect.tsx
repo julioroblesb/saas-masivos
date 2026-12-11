@@ -26,7 +26,9 @@ const customStyles: StylesConfig<CustomSelectOption, false> = {
     backgroundColor: 'var(--bg-select, #fff)',
     borderColor: state.isFocused ? 'var(--primary-color, #E11D48)' : 'var(--border-color, #E4E4E7)',
     borderRadius: '0.5rem', // rounded-lg
-    padding: '2px',
+    padding: '0px',
+    minHeight: 'var(--control-height, 38px)',
+    fontSize: 'var(--control-font-size, 0.875rem)',
     boxShadow: state.isFocused
       ? '0 0 0 1px var(--primary-color, #E11D48)'
       : '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
@@ -34,6 +36,9 @@ const customStyles: StylesConfig<CustomSelectOption, false> = {
       borderColor: 'var(--primary-color, #E11D48)',
     },
   }),
+  input: (base) => ({ ...base, color: 'var(--text-color, #0A0A0A)' }),
+  valueContainer: (base) => ({ ...base, padding: '2px 8px' }),
+  indicatorsContainer: (base) => ({ ...base, maxHeight: 'var(--control-height, 38px)' }),
   menu: (base) => ({
     ...base,
     backgroundColor: 'var(--bg-select, #fff)',
@@ -45,6 +50,9 @@ const customStyles: StylesConfig<CustomSelectOption, false> = {
   }),
   option: (base, state) => ({
     ...base,
+    minHeight: 44,
+    display: 'flex',
+    alignItems: 'center',
     backgroundColor: state.isSelected
       ? 'var(--primary-color, #E11D48)'
       : state.isFocused

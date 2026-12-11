@@ -1,0 +1,86 @@
+[
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  }
+]

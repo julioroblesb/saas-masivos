@@ -88,7 +88,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
     },
   ];
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4 xl:gap-4">
         {stats.map((stat) => (
           <div className="workspace-panel workspace-stat" key={stat.title}>
@@ -108,7 +108,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
       </dl>
 
       {metrics.total_clients === 0 && (
-        <section className="workspace-panel p-5 sm:p-6" aria-labelledby="getting-started">
+        <section className="workspace-panel p-4" aria-labelledby="getting-started">
           <h2 id="getting-started" className="text-lg">
             Prepara tu primera atención
           </h2>
@@ -129,11 +129,8 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
         </section>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
-        <section
-          className="workspace-panel min-w-0 p-5 sm:p-6"
-          aria-labelledby={`${chartId}-title`}
-        >
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(280px,1fr)]">
+        <section className="workspace-panel min-w-0 p-4" aria-labelledby={`${chartId}-title`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 id={`${chartId}-title`} className="text-base font-semibold">
@@ -197,7 +194,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
             </div>
           )}
         </section>
-        <section className="workspace-panel flex flex-col p-5 sm:p-6" aria-labelledby="daily-tools">
+        <section className="workspace-panel flex flex-col p-4" aria-labelledby="daily-tools">
           <h2 id="daily-tools" className="text-base font-semibold">
             Todo listo para tu día
           </h2>
@@ -226,7 +223,7 @@ export function SpaDashboard({ metrics, recentActivity = [], chartData = [] }: S
               <Link
                 key={item.href}
                 href={item.href}
-                className="flex min-h-20 items-center gap-3 rounded-xl p-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
+                className="flex min-h-16 items-center gap-3 rounded-xl p-3 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-900"
               >
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                   <item.icon size={19} aria-hidden="true" />

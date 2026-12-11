@@ -119,14 +119,14 @@ export function SegmentConfig({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-primary font-bold">
           1
         </div>
-        <h3 className="m-0 text-xl font-bold dark:text-white-light">Destinatarios</h3>
+        <h3 className="m-0 text-base font-semibold dark:text-white-light">Destinatarios</h3>
       </div>
-      <div className="flex flex-col gap-5 sm:pl-11">
+      <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3">
           <label className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
             ¿A quién quieres enviar esta campaña?
@@ -141,7 +141,8 @@ export function SegmentConfig({
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
-              <Users size={16} aria-hidden="true" /> <span className="sm:hidden">Mis clientes</span><span className="hidden sm:inline">A mis clientes</span>
+              <Users size={16} aria-hidden="true" /> <span className="sm:hidden">Mis clientes</span>
+              <span className="hidden sm:inline">A mis clientes</span>
             </button>
             <button
               type="button"
@@ -152,7 +153,9 @@ export function SegmentConfig({
                   : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
-              <PhoneForwarded size={16} aria-hidden="true" /> <span className="sm:hidden">Base nueva</span><span className="hidden sm:inline">A una base nueva</span>
+              <PhoneForwarded size={16} aria-hidden="true" />{' '}
+              <span className="sm:hidden">Base nueva</span>
+              <span className="hidden sm:inline">A una base nueva</span>
             </button>
           </div>
           <p className="text-sm text-zinc-500 dark:text-zinc-400">
@@ -164,12 +167,13 @@ export function SegmentConfig({
 
         {/* CONTENIDO DINÁMICO SEGÚN EL MODO */}
         {audienceMode === 'clientes' ? (
-          <div className="flex flex-col gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex flex-col sm:flex-row gap-3 items-center">
               <div className="relative w-full">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
                 <input
                   type="text"
+                  aria-label="Buscar destinatarios"
                   placeholder="Buscar nombre o teléfono..."
                   className="w-full pl-9 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/30"
                   value={search}
@@ -178,6 +182,7 @@ export function SegmentConfig({
               </div>
               <div className="w-full sm:w-56">
                 <CustomSelect
+                  aria-label="Filtrar destinatarios por servicio"
                   isSearchable={false}
                   value={{ value: serviceFilter, label: serviceFilter || 'Todos los servicios' }}
                   options={[
@@ -223,6 +228,7 @@ export function SegmentConfig({
                       <th className="py-3 px-2 w-10 text-center">
                         <input
                           type="checkbox"
+                          aria-label="Seleccionar todos los destinatarios filtrados"
                           checked={filteredClients.every((c) => targetContactIds.includes(c.id))}
                           onChange={(e) =>
                             e.target.checked ? selectAllFiltered() : clearSelection()
@@ -248,8 +254,10 @@ export function SegmentConfig({
                         <td className="p-3 text-center">
                           <input
                             type="checkbox"
+                            aria-label={`Seleccionar ${client.name || client.phone}`}
                             checked={targetContactIds.includes(client.id)}
-                            readOnly
+                            onClick={(event) => event.stopPropagation()}
+                            onChange={() => toggleClient(client.id)}
                             className="h-4 w-4 cursor-pointer rounded accent-primary text-primary focus:ring-primary"
                           />
                         </td>
@@ -270,7 +278,7 @@ export function SegmentConfig({
             </div>
           </div>
         ) : (
-          <div className="flex flex-col gap-5 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-300">
             <div className="flex flex-col gap-2">
               <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 flex justify-between">
                 <span>Ingresa los números de WhatsApp</span>

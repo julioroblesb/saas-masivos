@@ -19,17 +19,17 @@ export function DayVisitsModal({ date, visits, onClose, onVisitClick }: DayVisit
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'agendado':
-        return 'bg-blue-500/10 text-blue-600 border-blue-500/20';
+        return 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20';
       case 'en_curso':
-        return 'bg-amber-500/10 text-amber-600 border-amber-500/20';
+        return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20';
       case 'completado':
-        return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20';
+        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20';
       case 'cancelado':
-        return 'bg-red-500/10 text-red-600 border-red-500/20';
+        return 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20';
       case 'no_asistio':
-        return 'bg-zinc-500/10 text-zinc-600 border-zinc-500/20';
+        return 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20';
       default:
-        return 'bg-zinc-500/10 text-zinc-600 border-zinc-500/20';
+        return 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20';
     }
   };
 

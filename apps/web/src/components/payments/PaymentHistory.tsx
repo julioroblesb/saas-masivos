@@ -34,7 +34,7 @@ function PaymentRow({
           <span className="font-semibold text-black dark:text-white">
             {paymentMethodLabel(payment.payment_method)}
           </span>
-          <strong className="tabular-nums text-emerald-600 dark:text-emerald-400">
+          <strong className="tabular-nums text-emerald-700 dark:text-emerald-400">
             S/ {Number(payment.amount).toFixed(2)}
           </strong>
         </p>
@@ -60,7 +60,9 @@ function PaymentRow({
           {paymentMethodLabel(payment.payment_method)}
         </p>
         <p className="mt-0.5 text-zinc-500">
-          {payment.payment_date ? formatBusinessDateTime(payment.payment_date) : 'Fecha no registrada'}
+          {payment.payment_date
+            ? formatBusinessDateTime(payment.payment_date)
+            : 'Fecha no registrada'}
         </p>
         {payment.operation_reference && (
           <p className="mt-0.5 flex items-center gap-1 text-zinc-500">
@@ -69,7 +71,7 @@ function PaymentRow({
           </p>
         )}
       </div>
-      <span className="shrink-0 font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+      <span className="shrink-0 font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
         S/ {Number(payment.amount).toFixed(2)}
       </span>
     </li>

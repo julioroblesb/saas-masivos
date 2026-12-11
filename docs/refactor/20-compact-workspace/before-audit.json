@@ -1,0 +1,1843 @@
+[
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".text-white\\/80"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.78 (foreground color: #f6ccd8, background color: #d3013d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "agenda",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "li:nth-child(1) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(2) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.48 (foreground color: #155dfc, background color: #e5eefb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(4) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(5) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-red-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.13 (foreground color: #e7000b, background color: #ffeaeb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(8) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(9) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(10) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(13) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(14) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(17) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(18) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "clientes",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".workspace-pill[type=\"button\"]:nth-child(1) > .opacity-75.text-xs"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #ce4a6a, background color: #fff1f3, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".workspace-pill[type=\"button\"]:nth-child(4) > .opacity-75.text-xs"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #898d98, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(1) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(2) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.5 (foreground color: #009966, background color: #fafafc, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(3) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(4) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(5) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(6) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(7) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(8) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(9) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".group.hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/50:nth-child(10) > .text-center:nth-child(5) > .text-emerald-600.dark\\:text-emerald-400.font-medium"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(1) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(2) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(3) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-outline-warning"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #dfa11a, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".text-danger"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #de3b3d, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".opacity-70"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.03 (foreground color: #7e7e84, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".text-warning"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.16 (foreground color: #dfa11a, background color: #f8fafc, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label",
+        "nodes": [
+          {
+            "target": ["#react-select-_R_2d5jpbsnnapfbb_-input"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [".w-16"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              ".hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/30:nth-child(2) > td:nth-child(4) > .bg-warning\\/10.text-warning.badge"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.1 (foreground color: #dfa11a, background color: #fcf6e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/30:nth-child(3) > td:nth-child(4) > .bg-warning\\/10.text-warning.badge"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.1 (foreground color: #dfa11a, background color: #fcf6e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["td:nth-child(4) > .bg-success\\/10.text-success.badge"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.64 (foreground color: #3aa85b, background color: #e7f2ec, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".text-white\\/80"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.78 (foreground color: #f6ccd8, background color: #d3013d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "agenda",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "li:nth-child(1) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(2) > .group.py-4.hover\\:bg-zinc-50 > .min-w-0.flex-1 > .group-hover\\:text-primary.truncate.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.24 (foreground color: #d3013d, background color: #18181b, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(2) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.03 (foreground color: #155dfc, background color: #1a2232, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(3) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(5) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-zinc-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #52525c, background color: #25262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-red-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.39 (foreground color: #e7000b, background color: #2f1b1f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(10) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(11) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(12) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(13) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(15) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(16) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(19) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(20) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(21) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(22) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-outline-secondary.btn.min-h-11:nth-child(2)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.04 (foreground color: #161616, background color: #101113, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-outline-secondary.btn.min-h-11:nth-child(3)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.04 (foreground color: #161616, background color: #101113, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(1) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(2) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".last\\:border-b-0:nth-child(3) > .text-right:nth-child(3) > .text-danger.font-bold.tabular-nums"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(1)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(2)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(3)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label",
+        "nodes": [
+          {
+            "target": ["#react-select-_R_2d5jpbsnnapfbb_-input"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [".w-16"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/30:nth-child(1) > td:nth-child(4) > .bg-zinc-100.badge.w-max"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.44 (foreground color: #9d9da7, background color: #f4f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".hover\\:bg-zinc-50.dark\\:hover\\:bg-zinc-800\\/30:nth-child(5) > td:nth-child(4) > .bg-zinc-100.badge.w-max"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.44 (foreground color: #9d9da7, background color: #f4f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "desktop",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".text-white\\/80"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.78 (foreground color: #f6ccd8, background color: #d3013d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "agenda",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "li:nth-child(1) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(4) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(5) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-red-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.13 (foreground color: #e7000b, background color: #ffeaeb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(8) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(9) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(10) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(13) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #009966, background color: #e5f8f2, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(14) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(17) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(18) > .group.py-4.hover\\:bg-zinc-50 > .bg-amber-500\\/10.text-amber-600.border-amber-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.96 (foreground color: #e17100, background color: #fff5e6, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "clientes",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".workspace-pill[type=\"button\"]:nth-child(1) > .opacity-75.text-xs"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #ce4a6a, background color: #fff1f3, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".workspace-pill[type=\"button\"]:nth-child(4) > .opacity-75.text-xs"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.31 (foreground color: #898d98, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(1) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(2) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(3) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(4) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(5) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(6) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(7) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(8) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(9) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              ".border-black-light\\/50.rounded-2xl.shadow-sm:nth-child(10) > .grid-cols-2.pt-2.border-black-light\\/30 > div:nth-child(4) > .text-emerald-600.dark\\:text-emerald-400.font-semibold"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.65 (foreground color: #009966, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": ["article:nth-child(1) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(1) > dl > div:nth-child(4) > .text-emerald-600"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #009966, background color: #f7f8fa, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(2) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(2) > dl > div:nth-child(4) > .text-emerald-600"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #009966, background color: #f7f8fa, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(3) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.11 (foreground color: #de3b3d, background color: #f7f8fa, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(3) > dl > div:nth-child(4) > .text-emerald-600"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.43 (foreground color: #009966, background color: #f7f8fa, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "campanas",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-outline-warning"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.27 (foreground color: #dfa11a, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".text-danger"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #de3b3d, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".opacity-70"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.03 (foreground color: #7e7e84, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".text-warning"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.16 (foreground color: #dfa11a, background color: #f8fafc, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label",
+        "nodes": [
+          {
+            "target": ["#react-select-_R_2d5jpbsnnapfbb_-input"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [".border-slate-300.accent-primary.focus\\:ring-primary"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(1) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(2) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(3) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(4) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(5) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(6) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(7) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(8) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(9) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(10) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(11) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(12) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(13) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(14) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(15) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(16) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(17) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(18) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [
+              ".border-slate-100.dark\\:border-slate-800\\/60.hover\\:bg-slate-50:nth-child(19) > .p-3.text-center > .accent-primary.focus\\:ring-primary[readonly=\"\"]"
+            ],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [".w-16"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "article:nth-child(2) > .items-start.gap-3.mb-4 > .bg-warning\\/10.text-warning.badge"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.1 (foreground color: #dfa11a, background color: #fcf6e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .items-start.gap-3.mb-4 > .bg-warning\\/10.text-warning.badge"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.1 (foreground color: #dfa11a, background color: #fcf6e8, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".items-start.gap-3.mb-4 > .bg-success\\/10.text-success.badge"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.73 (foreground color: #3aa85b, background color: #ebf6ef, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "light",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "dashboard",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "atenciones",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".text-white\\/80"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.78 (foreground color: #f6ccd8, background color: #d3013d, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 553698 2\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 6\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(3) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(4) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article:nth-child(5) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(6) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(7) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 724207 1\"]:nth-child(8) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(9) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(10) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 527879 1\"]:nth-child(11) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Cliente Demo\"]:nth-child(12) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 7\"] > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(14) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn:nth-child(4)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(15) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(2)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .btn-outline-secondary.btn.min-h-11:nth-child(3)"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "article[aria-label=\"Atención de Recepción 902217 1\"]:nth-child(16) > .border-zinc-100.border-t.pt-4 > .gap-1\\.5.btn-outline-secondary.btn"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.09 (foreground color: #161616, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "moreHit": ""
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "agenda",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [
+              "li:nth-child(1) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(2) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(3) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(5) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-zinc-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.95 (foreground color: #52525c, background color: #25262a, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".bg-red-500\\/10"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.39 (foreground color: #e7000b, background color: #2f1b1f, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(10) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(11) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(12) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(13) > .group.py-4.hover\\:bg-zinc-50 > .bg-emerald-500\\/10.text-emerald-600.border-emerald-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #009966, background color: #162926, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(15) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(16) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(19) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(20) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(21) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [
+              "li:nth-child(22) > .group.py-4.hover\\:bg-zinc-50 > .bg-blue-500\\/10.text-blue-600.border-blue-500\\/20"
+            ],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3 (foreground color: #155dfc, background color: #1a2333, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "clientes",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "cobranza",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-outline-secondary.btn.min-h-11:nth-child(2)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.04 (foreground color: #161616, background color: #101113, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-outline-secondary.btn.min-h-11:nth-child(3)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.04 (foreground color: #161616, background color: #101113, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(1) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(2) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(3) > .items-start.justify-between.gap-3 > strong"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 4.31 (foreground color: #de3b3d, background color: #101113, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "servicios",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "trabajadoras",
+    "overflow": false,
+    "violations": []
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "campanas",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(1)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(2)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": [".btn-sm.btn-outline-primary.btn:nth-child(3)"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      },
+      {
+        "id": "label",
+        "nodes": [
+          {
+            "target": ["#react-select-_R_2d5jpbsnnapfbb_-input"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          },
+          {
+            "target": [".w-16"],
+            "summary": "Fix any of the following:\n  Element does not have an implicit (wrapped) <label>\n  Element does not have an explicit <label>\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute\n  Element has no placeholder attribute\n  Element's default semantics were not overridden with role=\"none\" or role=\"presentation\""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "mensajeria",
+    "overflow": false,
+    "violations": [
+      {
+        "id": "color-contrast",
+        "nodes": [
+          {
+            "target": [".btn"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.61 (foreground color: #d3013d, background color: #0f090a, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(1) > .items-start.gap-3.mb-4 > .bg-zinc-100.badge.w-max"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.44 (foreground color: #9d9da7, background color: #f4f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ["article:nth-child(5) > .items-start.gap-3.mb-4 > .bg-zinc-100.badge.w-max"],
+            "summary": "Fix any of the following:\n  Element has insufficient color contrast of 2.44 (foreground color: #9d9da7, background color: #f4f4f5, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "size": "mobile",
+    "theme": "dark",
+    "route": "configuracion",
+    "overflow": false,
+    "violations": []
+  }
+]

@@ -121,7 +121,7 @@ export default function CampaignsView() {
         role="tabpanel"
         aria-labelledby={`campaign-tab-${activeTab}`}
         tabIndex={0}
-        className="p-4 sm:p-6 lg:p-8"
+        className="py-4"
       >
         {activeTab === 'new' && <CampaignSender />}
 

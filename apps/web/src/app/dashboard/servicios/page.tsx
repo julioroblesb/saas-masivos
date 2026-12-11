@@ -206,7 +206,7 @@ export default function SpaServicesPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
+    <div className="space-y-4 animate-in fade-in duration-500">
       <div className="workspace-page-heading">
         <div>
           <h1 className="type-page-title flex items-center gap-3 text-black dark:text-white">
@@ -246,7 +246,7 @@ export default function SpaServicesPage() {
           visibleItems.map((service) => (
             <div
               key={service.id}
-              className="group relative flex min-h-[220px] flex-col rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-dark"
+              className="group relative flex min-h-[180px] flex-col rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm transition-shadow hover:shadow-md dark:border-zinc-800 dark:bg-dark"
             >
               {/* Top Section: Title & Actions overlay */}
               <div className="flex justify-between items-start gap-2 mb-2">
@@ -258,7 +258,7 @@ export default function SpaServicesPage() {
                   <button
                     type="button"
                     onClick={() => openEdit(service)}
-                    className="min-h-[44px] min-w-[44px] bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 rounded-xl flex items-center justify-center transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-events-auto"
+                    className="catalog-action bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 rounded-xl flex items-center justify-center transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary pointer-events-auto"
                     aria-label={`Editar ${service.name}`}
                     title="Editar servicio"
                   >
@@ -267,7 +267,7 @@ export default function SpaServicesPage() {
                   <button
                     type="button"
                     onClick={() => handleDelete(service.id)}
-                    className="min-h-[44px] min-w-[44px] bg-danger/10 text-danger rounded-xl flex items-center justify-center transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger pointer-events-auto"
+                    className="catalog-action bg-danger/10 text-danger rounded-xl flex items-center justify-center transition-transform duration-150 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger pointer-events-auto"
                     aria-label={`Archivar ${service.name}`}
                     title="Archivar servicio"
                   >
@@ -308,7 +308,7 @@ export default function SpaServicesPage() {
               {/* Bottom Section: Price & Follow-up */}
               <div className="mt-auto flex flex-col gap-1 border-t border-black-light/20 dark:border-dark-light/30 pt-2">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-xs font-semibold text-zinc-400">S/</span>
+                  <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">S/</span>
                   <span className="text-2xl font-bold tabular-nums tracking-tight text-black dark:text-white">
                     {service.price}
                   </span>
@@ -320,7 +320,7 @@ export default function SpaServicesPage() {
                 </div>
 
                 {service.duration_days > 0 && (
-                  <div className="flex items-center gap-1 text-xs text-zinc-400 font-medium">
+                  <div className="flex items-center gap-1 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
                     <Clock className="w-2.5 h-2.5" /> Seg. a los {service.duration_days} días
                   </div>
                 )}
@@ -340,7 +340,7 @@ export default function SpaServicesPage() {
             aria-labelledby="service-modal-title"
             className="bg-white dark:bg-dark border border-black-light dark:border-dark-light rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 slide-in-from-bottom-2 duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] my-auto"
           >
-            <div className="flex items-center justify-between p-6 border-b border-black-light dark:border-dark-light">
+            <div className="flex items-center justify-between p-4 border-b border-black-light dark:border-dark-light">
               <h3
                 id="service-modal-title"
                 className="text-2xl font-semibold tracking-tight text-black dark:text-white flex items-center gap-3"
@@ -357,15 +357,15 @@ export default function SpaServicesPage() {
               <button
                 type="button"
                 aria-label="Cerrar formulario de servicio"
-                className="min-h-[44px] min-w-[44px] text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition-colors bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center"
+                className="catalog-action text-zinc-500 dark:text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition-colors bg-zinc-100 dark:bg-zinc-800 rounded-full flex items-center justify-center"
                 onClick={closeModal}
               >
                 <XCircle className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-6 max-h-[65vh] overflow-y-auto">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-4 max-h-[65vh] overflow-y-auto">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-3 col-span-1 md:col-span-2">
                   <label
                     htmlFor="service-field-1"
@@ -448,7 +448,7 @@ export default function SpaServicesPage() {
                     Post-Servicio & Seguimiento
                   </h4>
 
-                  <div className="grid grid-cols-1 gap-6">
+                  <div className="grid grid-cols-1 gap-4">
                     <div className="space-y-3">
                       <label
                         htmlFor="service-field-3"
@@ -522,7 +522,7 @@ export default function SpaServicesPage() {
                             </button>
                           </div>
                         ) : (
-                          <label className="flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-400 hover:text-primary">
+                          <label className="flex flex-col items-center justify-center w-24 h-24 border-2 border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-500 dark:text-zinc-400 hover:text-primary">
                             <ImageIcon className="w-6 h-6 mb-1" />
                             <span className="text-xs font-medium uppercase tracking-wider">
                               Subir
@@ -572,7 +572,7 @@ export default function SpaServicesPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-3 p-6 border-t border-black-light dark:border-dark-light bg-zinc-50 dark:bg-zinc-900/50">
+            <div className="flex items-center justify-end gap-3 p-4 border-t border-black-light dark:border-dark-light bg-zinc-50 dark:bg-zinc-900/50">
               <button
                 onClick={closeModal}
                 className="btn btn-outline-secondary rounded-xl px-6"

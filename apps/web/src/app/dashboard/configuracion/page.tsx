@@ -142,7 +142,7 @@ export default function ConfiguracionPage() {
           </div>
           <div>
             <h2 className="text-lg font-semibold dark:text-white-light">Perfil de la Empresa</h2>
-            <p className="text-sm text-white-dark">
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
               Este nombre identifica a tu negocio dentro de Renova.
             </p>
           </div>
@@ -150,10 +150,12 @@ export default function ConfiguracionPage() {
 
         <div className="space-y-6">
           <div className="space-y-2 max-w-md">
-            <label className="text-sm font-medium dark:text-white-light">
+            <label htmlFor="company-name" className="text-sm font-medium dark:text-white-light">
               Nombre de la Empresa
             </label>
             <Input
+              id="company-name"
+              aria-label="Nombre de la Empresa"
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
               placeholder="Ej. Mi Agencia LLC"
@@ -165,24 +167,22 @@ export default function ConfiguracionPage() {
 
       <div className="panel">
         <div className="flex items-center space-x-3 mb-6">
-          <div className="p-2 bg-secondary/10 text-secondary rounded-lg shrink-0">
+          <div className="p-2 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 rounded-lg shrink-0">
             <Building2 className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold dark:text-white-light">
-              Variables Aleatorias (Spintax)
-            </h2>
-            <p className="text-sm text-white-dark">
-              Define una lista de opciones para usar en tus campañas masivas. Ingresa una opción por
-              línea.
+            <h2 className="text-lg font-semibold dark:text-white-light">Saludos y despedidas</h2>
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+              Agrega varias opciones de saludo y despedida. El sistema alternará entre ellas al
+              preparar tus mensajes.
             </p>
           </div>
         </div>
 
         <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-4">
-              <label className="text-sm font-medium dark:text-white-light">
+              <label htmlFor="new-greeting" className="text-sm font-medium dark:text-white-light">
                 Opciones para Saludo{' '}
                 <code className="bg-primary/10 px-1 rounded text-xs ml-1 text-primary">
                   {'{{saludo}}'}
@@ -191,15 +191,16 @@ export default function ConfiguracionPage() {
 
               <div className="flex flex-wrap gap-2 min-h-[40px] p-4 rounded-xl border border-black-light dark:border-dark-light bg-zinc-50 dark:bg-zinc-900/50">
                 {settings.greetings.length === 0 && (
-                  <span className="text-sm text-zinc-400">Sin saludos...</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">Sin saludos...</span>
                 )}
                 {settings.greetings.map((greet, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-1.5 bg-primary/10 text-primary px-3 py-1.5 rounded-lg text-sm font-medium"
+                    className="flex items-center gap-1.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 px-3 py-1.5 rounded-lg text-sm font-medium"
                   >
                     <span>{greet}</span>
                     <button
+                      aria-label={`Eliminar saludo ${greet}`}
                       type="button"
                       onClick={() =>
                         setSettings((prev) => ({
@@ -207,7 +208,7 @@ export default function ConfiguracionPage() {
                           greetings: prev.greetings.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="opacity-60 hover:opacity-100 hover:text-danger transition-colors"
+                      className="inline-flex min-h-8 min-w-8 items-center justify-center hover:text-danger transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -217,6 +218,8 @@ export default function ConfiguracionPage() {
 
               <div className="flex gap-2">
                 <Input
+                  id="new-greeting"
+                  aria-label="Nuevo saludo"
                   value={newGreeting}
                   onChange={(e) => setNewGreeting(e.target.value)}
                   placeholder="Ej. Hola"
@@ -252,7 +255,7 @@ export default function ConfiguracionPage() {
             </div>
 
             <div className="space-y-4">
-              <label className="text-sm font-medium dark:text-white-light">
+              <label htmlFor="new-farewell" className="text-sm font-medium dark:text-white-light">
                 Opciones para Despedida{' '}
                 <code className="bg-primary/10 px-1 rounded text-xs ml-1 text-primary">
                   {'{{despedida}}'}
@@ -261,15 +264,18 @@ export default function ConfiguracionPage() {
 
               <div className="flex flex-wrap gap-2 min-h-[40px] p-4 rounded-xl border border-black-light dark:border-dark-light bg-zinc-50 dark:bg-zinc-900/50">
                 {settings.farewells.length === 0 && (
-                  <span className="text-sm text-zinc-400">Sin despedidas...</span>
+                  <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Sin despedidas...
+                  </span>
                 )}
                 {settings.farewells.map((farewell, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center gap-1.5 bg-secondary/10 text-secondary px-3 py-1.5 rounded-lg text-sm font-medium"
+                    className="flex items-center gap-1.5 bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 px-3 py-1.5 rounded-lg text-sm font-medium"
                   >
                     <span>{farewell}</span>
                     <button
+                      aria-label={`Eliminar despedida ${farewell}`}
                       type="button"
                       onClick={() =>
                         setSettings((prev) => ({
@@ -277,7 +283,7 @@ export default function ConfiguracionPage() {
                           farewells: prev.farewells.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="opacity-60 hover:opacity-100 hover:text-danger transition-colors"
+                      className="inline-flex min-h-8 min-w-8 items-center justify-center hover:text-danger transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -287,6 +293,8 @@ export default function ConfiguracionPage() {
 
               <div className="flex gap-2">
                 <Input
+                  id="new-farewell"
+                  aria-label="Nueva despedida"
                   value={newFarewell}
                   onChange={(e) => setNewFarewell(e.target.value)}
                   placeholder="Ej. Saludos"

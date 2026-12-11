@@ -173,17 +173,17 @@ export function AgendaView({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'agendado':
-        return 'bg-blue-500/10 text-blue-600 border-blue-500/20';
+        return 'bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20';
       case 'en_curso':
-        return 'bg-amber-500/10 text-amber-600 border-amber-500/20';
+        return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20';
       case 'completado':
-        return 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20';
+        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20';
       case 'cancelado':
-        return 'bg-red-500/10 text-red-600 border-red-500/20';
+        return 'bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/20';
       case 'no_asistio':
-        return 'bg-zinc-500/10 text-zinc-600 border-zinc-500/20';
+        return 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20';
       default:
-        return 'bg-zinc-500/10 text-zinc-600 border-zinc-500/20';
+        return 'bg-zinc-500/10 text-zinc-700 dark:text-zinc-300 border-zinc-500/20';
     }
   };
 
@@ -296,7 +296,11 @@ export function AgendaView({
 
       <div className="flex flex-wrap items-center gap-3 border-b border-black-light p-4 dark:border-dark-light sm:px-5">
         <div className="relative min-w-48 flex-1">
-          <Search size={17} className="absolute left-3 top-3.5 text-muted" aria-hidden="true" />
+          <Search
+            size={17}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
           <input
             type="search"
             aria-label="Buscar citas"
@@ -559,7 +563,7 @@ export function AgendaView({
           </div>
         ) : (
           <div className="flex-1 overflow-x-auto pb-4">
-            <div className="flex gap-6 h-full min-w-max">
+            <div className="flex gap-4 h-full min-w-max">
               {['agendado', 'en_curso', 'completado'].map((colStatus) => {
                 const colVisits = kanbanVisits.filter((v) => v.status === colStatus);
                 const bgHeader =
@@ -579,7 +583,7 @@ export function AgendaView({
                         <div className={`w-2.5 h-2.5 rounded-full ${bgHeader} shadow-sm`}></div>
                         {VISIT_LABELS[colStatus]}
                       </h3>
-                      <span className="bg-white dark:bg-zinc-800 text-xs font-bold px-2 py-1 rounded-full text-zinc-600 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm">
+                      <span className="bg-white dark:bg-zinc-800 text-xs font-bold px-2 py-1 rounded-full text-zinc-700 dark:text-zinc-300 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700 shadow-sm">
                         {colVisits.length}
                       </span>
                     </div>
@@ -610,7 +614,7 @@ export function AgendaView({
                                 {contact?.name || 'Cliente'}
                               </div>
                               {visit.price_charged ? (
-                                <div className="text-xs font-bold bg-emerald-500/10 text-emerald-600 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                                <div className="text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
                                   S/ {visit.price_charged}
                                 </div>
                               ) : null}

@@ -245,7 +245,7 @@ export function WhatsappConnection({ companyId }: WhatsappConnectionProps) {
           type="button"
           onClick={() => startSession.mutate()}
           disabled={isBusy || isDemo}
-          className="min-h-11 w-fit bg-green-600 text-white hover:bg-green-700"
+          className="min-h-11 w-fit bg-green-700 text-white hover:bg-green-800"
           title={isDemo ? 'No disponible en modo demostración' : undefined}
         >
           {startSession.isPending ? (

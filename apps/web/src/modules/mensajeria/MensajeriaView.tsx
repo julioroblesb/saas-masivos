@@ -205,9 +205,17 @@ export default function MensajeriaView() {
           </span>
         );
       case 'cancelled':
-        return <span className="badge w-max bg-zinc-100 text-zinc-500">Cancelado</span>;
+        return (
+          <span className="badge w-max bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            Cancelado
+          </span>
+        );
       default:
-        return <span className="badge w-max bg-zinc-100 text-zinc-500">{status}</span>;
+        return (
+          <span className="badge w-max bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            {status}
+          </span>
+        );
     }
   };
 
@@ -238,7 +246,11 @@ export default function MensajeriaView() {
 
   if (messagesQuery.isPending) {
     return (
-      <div className="flex items-center justify-center py-16" aria-label="Cargando mensajes">
+      <div
+        className="flex items-center justify-center py-16"
+        role="status"
+        aria-label="Cargando mensajes"
+      >
         <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
       </div>
     );

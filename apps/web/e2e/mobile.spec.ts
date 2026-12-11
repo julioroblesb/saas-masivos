@@ -73,7 +73,7 @@ test('reception payment controls remain inside the app and fit a mobile screen',
   expect(calendarLayout.timeColor).not.toBe('rgb(255, 255, 255)');
   expect(calendarLayout.timeHeight).toBeGreaterThan(20);
   await page.screenshot({
-    path: '../../docs/refactor/19-reception-experience/after-mobile-payment.png',
+    path: '../../docs/refactor/20-compact-workspace/after-mobile-payment.png',
   });
   await page.keyboard.press('Escape');
   await expect(modal).toBeVisible();

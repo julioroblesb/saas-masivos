@@ -23,11 +23,9 @@ export function AutoMessagesConfig({
     careEnabled: initialSettings.auto_messages?.careEnabled ?? false,
     careTemplate: initialSettings.auto_messages?.careTemplate || DEFAULT_CARE_TEMPLATE,
     careInstructionsTemplate:
-      initialSettings.auto_messages?.careInstructionsTemplate ||
-      DEFAULT_CARE_INSTRUCTIONS_TEMPLATE,
+      initialSettings.auto_messages?.careInstructionsTemplate || DEFAULT_CARE_INSTRUCTIONS_TEMPLATE,
     followUpEnabled: initialSettings.auto_messages?.followUpEnabled ?? false,
-    followUpTemplate:
-      initialSettings.auto_messages?.followUpTemplate || DEFAULT_FOLLOWUP_TEMPLATE,
+    followUpTemplate: initialSettings.auto_messages?.followUpTemplate || DEFAULT_FOLLOWUP_TEMPLATE,
     birthdayEnabled: initialSettings.auto_messages?.birthdayEnabled ?? false,
     birthdayTemplate: initialSettings.auto_messages?.birthdayTemplate || '',
   }));
@@ -78,8 +76,7 @@ export function AutoMessagesConfig({
     } catch (error: unknown) {
       console.error('Error saving auto messages:', error);
       toast.error(
-        'Error al guardar: ' +
-          (error instanceof Error ? error.message : 'Error inesperado'),
+        'Error al guardar: ' + (error instanceof Error ? error.message : 'Error inesperado'),
       );
     } finally {
       setIsSaving(false);
@@ -87,8 +84,8 @@ export function AutoMessagesConfig({
   };
 
   return (
-    <div className="panel mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center space-x-3 mb-6">
+    <div className="panel mt-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <div className="flex items-center space-x-3 mb-4">
         <div className="p-2 bg-success/10 text-success rounded-lg shrink-0">
           <MessageSquare className="w-5 h-5" />
         </div>
@@ -103,24 +100,25 @@ export function AutoMessagesConfig({
         </div>
       </div>
 
-      <div className="space-y-8">
+      <div className="space-y-4">
         {/* Cuidados Post-Servicio */}
-        <div className="border border-black-light dark:border-dark-light rounded-2xl p-6 bg-white dark:bg-dark shadow-sm">
+        <div className="border border-black-light dark:border-dark-light rounded-xl p-4 bg-white dark:bg-dark shadow-sm">
           <div className="flex items-start sm:items-center justify-between mb-4 flex-col sm:flex-row gap-4">
             <div>
               <h3 className="text-lg font-bold tracking-tight text-black dark:text-white">
                 Agradecimiento Post-Servicio
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xl">
-                Se enviará inmediatamente al marcar la atención como &quot;Completado&quot;. Si el servicio
-                tiene instrucciones de cuidado, éstas se enviarán en un mensaje adjunto junto a su
-                imagen.
+                Se enviará inmediatamente al marcar la atención como &quot;Completado&quot;. Si el
+                servicio tiene instrucciones de cuidado, éstas se enviarán en un mensaje adjunto
+                junto a su imagen.
               </p>
             </div>
             <label className="w-12 h-6 relative">
               <input
                 type="checkbox"
                 className="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer"
+                aria-label="Activar agradecimiento después del servicio"
                 checked={settings.careEnabled}
                 onChange={(e) => setSettings({ ...settings, careEnabled: e.target.checked })}
               />
@@ -128,11 +126,13 @@ export function AutoMessagesConfig({
             </label>
           </div>
 
-          <div
-            className={`mt-6 transition-all duration-300 ${settings.careEnabled ? 'opacity-100' : 'opacity-50 grayscale pointer-events-none'}`}
+          <fieldset
+            disabled={!settings.careEnabled}
+            aria-label="Plantillas de agradecimiento y cuidados"
+            className="mt-4"
           >
             {/* Mensaje de Agradecimiento */}
-            <div className="mb-6">
+            <div className="mb-4">
               <label className="text-sm font-semibold text-black dark:text-white mb-3 block">
                 Plantilla del Mensaje de Agradecimiento
               </label>
@@ -153,6 +153,7 @@ export function AutoMessagesConfig({
               </div>
 
               <textarea
+                aria-label="Mensaje de agradecimiento"
                 ref={careTextareaRef}
                 value={settings.careTemplate}
                 onChange={(e) => setSettings({ ...settings, careTemplate: e.target.value })}
@@ -194,6 +195,7 @@ export function AutoMessagesConfig({
               </div>
 
               <textarea
+                aria-label="Mensaje de cuidados"
                 ref={careInstructionsTextareaRef}
                 value={settings.careInstructionsTemplate || ''}
                 onChange={(e) =>
@@ -203,25 +205,26 @@ export function AutoMessagesConfig({
                 placeholder="Aquí te dejo unos consejos básicos para que tu {{servicio}} te dure más:&#10;&#10;{{cuidados}}"
               />
             </div>
-          </div>
+          </fieldset>
         </div>
 
         {/* Seguimiento */}
-        <div className="border border-black-light dark:border-dark-light rounded-2xl p-6 bg-white dark:bg-dark shadow-sm">
+        <div className="border border-black-light dark:border-dark-light rounded-xl p-4 bg-white dark:bg-dark shadow-sm">
           <div className="flex items-start sm:items-center justify-between mb-4 flex-col sm:flex-row gap-4">
             <div>
               <h3 className="text-lg font-bold tracking-tight text-black dark:text-white">
                 Seguimiento Automático
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 max-w-xl">
-                Se enviará de forma programada basándose en la cantidad de &quot;Días para seguimiento&quot;
-                configurada en cada servicio individual.
+                Se enviará de forma programada basándose en la cantidad de &quot;Días para
+                seguimiento&quot; configurada en cada servicio individual.
               </p>
             </div>
             <label className="w-12 h-6 relative">
               <input
                 type="checkbox"
                 className="custom_switch absolute w-full h-full opacity-0 z-10 cursor-pointer peer"
+                aria-label="Activar seguimiento automático"
                 checked={settings.followUpEnabled}
                 onChange={(e) => setSettings({ ...settings, followUpEnabled: e.target.checked })}
               />
@@ -229,8 +232,10 @@ export function AutoMessagesConfig({
             </label>
           </div>
 
-          <div
-            className={`mt-6 transition-all duration-300 ${settings.followUpEnabled ? 'opacity-100' : 'opacity-50 grayscale pointer-events-none'}`}
+          <fieldset
+            disabled={!settings.followUpEnabled}
+            aria-label="Plantilla de seguimiento"
+            className="mt-4"
           >
             <label className="text-sm font-semibold text-black dark:text-white mb-3 block">
               Plantilla del Mensaje de Seguimiento
@@ -262,16 +267,17 @@ export function AutoMessagesConfig({
             </div>
 
             <textarea
+              aria-label="Mensaje de seguimiento"
               ref={followUpTextareaRef}
               value={settings.followUpTemplate}
               onChange={(e) => setSettings({ ...settings, followUpTemplate: e.target.value })}
               className="form-textarea w-full min-h-[120px] rounded-xl border-black-light dark:border-dark-light focus:border-primary focus:ring-primary shadow-sm bg-zinc-50 dark:bg-zinc-900/50 resize-none transition-all"
             />
-          </div>
+          </fieldset>
         </div>
       </div>
 
-      <div className="mt-8 flex justify-end">
+      <div className="mt-4 flex justify-end">
         <button
           onClick={handleSave}
           disabled={isSaving}

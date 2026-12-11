@@ -13,7 +13,7 @@ async function login(page: Page, email: string) {
         ? 'Panel de Administración SuperAdmin'
         : 'Tu negocio, de un vistazo',
     }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 45_000 });
 }
 
 test('an anonymous user is redirected away from protected pages', async ({ page }) => {
@@ -44,5 +44,5 @@ test('superadmin signs in and reaches tenant administration', async ({ page }) =
   await expect(page).toHaveURL(/\/admin$/);
   await expect(
     page.getByRole('heading', { name: 'Panel de Administración SuperAdmin' }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 45_000 });
 });

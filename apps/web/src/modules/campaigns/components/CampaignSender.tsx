@@ -164,7 +164,7 @@ export function CampaignSender() {
         <div className="space-y-5">
           <section
             aria-label="1. Destinatarios"
-            className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-dark"
+            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-dark"
           >
             <SegmentConfig
               targetContactIds={targetContactIds}
@@ -177,7 +177,7 @@ export function CampaignSender() {
 
           <section
             aria-label="2. Mensajes"
-            className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-dark"
+            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-dark"
           >
             <SequenceEditor
               sequence={sequence}
@@ -193,7 +193,7 @@ export function CampaignSender() {
 
           <section
             aria-label="3. Cadencia de envío"
-            className="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6 dark:border-zinc-800 dark:bg-dark"
+            className="rounded-2xl border border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-dark"
           >
             <DeliveryRules
               minDelaySec={minDelaySec}
@@ -207,7 +207,7 @@ export function CampaignSender() {
 
         <div className="mt-5">
           <aside
-            className="flex flex-col gap-5 rounded-2xl bg-slate-50 p-5 dark:bg-slate-800/30"
+            className="flex flex-col gap-4 rounded-2xl bg-slate-50 p-5 dark:bg-slate-800/30"
             aria-label="Resumen de campaña"
           >
             <div>

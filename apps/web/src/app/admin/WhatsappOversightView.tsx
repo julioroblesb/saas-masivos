@@ -197,7 +197,7 @@ export function WhatsappOversightView({ sessions, companies }: WhatsappOversight
               }}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 filter === 'conectado'
-                  ? 'bg-white dark:bg-zinc-900 text-green-600 dark:text-green-400 shadow-sm'
+                  ? 'bg-white dark:bg-zinc-900 text-green-700 dark:text-green-400 shadow-sm'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
@@ -211,7 +211,7 @@ export function WhatsappOversightView({ sessions, companies }: WhatsappOversight
               }}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 filter === 'esperando_qr'
-                  ? 'bg-white dark:bg-zinc-900 text-amber-600 dark:text-amber-400 shadow-sm'
+                  ? 'bg-white dark:bg-zinc-900 text-amber-700 dark:text-amber-400 shadow-sm'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
@@ -225,7 +225,7 @@ export function WhatsappOversightView({ sessions, companies }: WhatsappOversight
               }}
               className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
                 filter === 'generando_qr'
-                  ? 'bg-white dark:bg-zinc-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                  ? 'bg-white dark:bg-zinc-900 text-blue-700 dark:text-blue-400 shadow-sm'
                   : 'text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100'
               }`}
             >
@@ -262,12 +262,19 @@ export function WhatsappOversightView({ sessions, companies }: WhatsappOversight
             No se encontraron sesiones de WhatsApp
           </h3>
           <p className="text-xs text-zinc-500 mt-1 max-w-sm">
-            {search ? 'Intenta modificar la búsqueda o los filtros.' : 'No existen registros en esta vista.'}
+            {search
+              ? 'Intenta modificar la búsqueda o los filtros.'
+              : 'No existen registros en esta vista.'}
           </p>
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="Listado de sesiones de WhatsApp"
+            className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900"
+          >
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-800/30">
@@ -276,10 +283,16 @@ export function WhatsappOversightView({ sessions, companies }: WhatsappOversight
                   <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Propietario</th>
                   <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Teléfono</th>
                   <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Estado</th>
-                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Instancia Evolution</th>
+                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">
+                    Instancia Evolution
+                  </th>
                   <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Inicio Conexión</th>
-                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Última Actualización</th>
-                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">Motivo Desconexión</th>
+                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">
+                    Última Actualización
+                  </th>
+                  <th className="py-3 px-4 font-semibold text-xs text-zinc-500">
+                    Motivo Desconexión
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">

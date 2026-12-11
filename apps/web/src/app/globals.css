@@ -34,6 +34,20 @@
   --text-7xl: 2rem;
   --text-7xl--line-height: 2.25rem;
 
+  --color-background: var(--ui-background);
+  --color-card: var(--ui-background);
+  --color-popover: var(--ui-background);
+  --color-foreground: var(--ui-foreground);
+  --color-popover-foreground: var(--ui-foreground);
+  --color-card-foreground: var(--ui-foreground);
+  --color-primary-foreground: #fff;
+  --color-secondary-foreground: #fff;
+  --color-muted-foreground: var(--ui-muted);
+  --color-hover-surface: var(--ui-hover);
+  --color-border: var(--ui-border);
+  --color-input: var(--ui-border);
+  --color-ring: var(--color-primary);
+  --color-destructive: var(--ui-destructive);
   /* Brand Palette (OKLCH) */
   --color-bg: oklch(1 0 0); /* Pure white */
   --color-surface: oklch(0.98 0.005 18); /* Very slightly warm */
@@ -51,15 +65,15 @@
   --color-secondary-dark-light: oklch(0.2 0 0 / 0.15);
 
   /* Status Colors */
-  --color-success: oklch(0.65 0.15 150);
+  --color-success: oklch(0.48 0.12 150);
   --color-success-light: oklch(0.95 0.05 150);
   --color-success-dark-light: oklch(0.65 0.15 150 / 0.15);
 
-  --color-danger: oklch(0.6 0.2 25);
+  --color-danger: oklch(0.52 0.19 25);
   --color-danger-light: oklch(0.95 0.05 25);
   --color-danger-dark-light: oklch(0.6 0.2 25 / 0.15);
 
-  --color-warning: oklch(0.75 0.15 80);
+  --color-warning: oklch(0.48 0.1 70);
   --color-warning-light: oklch(0.96 0.05 80);
   --color-warning-dark-light: oklch(0.75 0.15 80 / 0.15);
 
@@ -1004,4 +1018,84 @@ img.dark-img {
   }
 }
 
-.renova-confirm-dialog::backdrop { background: rgb(0 0 0 / 0.5); backdrop-filter: blur(4px); }
+.renova-confirm-dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(4px);
+}
+
+/* Shared semantic tokens also reach dialogs and menus rendered in portals. */
+:root {
+  --ui-background: #fff;
+  --ui-foreground: #242424;
+  --ui-muted: #626262;
+  --ui-hover: #f0f0ef;
+  --ui-border: #d4d4d4;
+  --ui-destructive: #b91c1c;
+}
+.dark {
+  --ui-background: #202020;
+  --ui-foreground: #f4f4f5;
+  --ui-muted: #b4b4b8;
+  --ui-hover: #353535;
+  --ui-border: #666;
+  --ui-destructive: #fca5a5;
+}
+.dark .btn-outline-secondary,
+.dark .btn-outline-dark {
+  color: #e4e4e7;
+  border-color: #71717a;
+}
+.dark .btn-outline-secondary:hover,
+.dark .btn-outline-dark:hover {
+  color: #fff;
+  background: #3f3f46;
+  border-color: #a1a1aa;
+}
+.dark .btn-outline-primary {
+  color: #fda4af;
+  border-color: #fb7185;
+}
+.dark .btn-outline-primary:hover {
+  color: #fff;
+  background: var(--color-primary);
+}
+.btn-outline-success {
+  color: #166534;
+}
+.btn-outline-warning {
+  color: #854d0e;
+}
+.btn-outline-info {
+  color: #1d4ed8;
+}
+.dark .btn-outline-success {
+  color: #86efac;
+}
+.dark .btn-outline-warning {
+  color: #fde047;
+}
+.dark .btn-outline-info {
+  color: #93c5fd;
+}
+
+.dark .text-danger {
+  color: #fca5a5;
+}
+.dark .text-success {
+  color: #86efac;
+}
+.dark .text-warning {
+  color: #fde68a;
+}
+.dark .group:hover .group-hover\:text-primary {
+  color: #fda4af;
+}
+
+.btn-outline-success:hover,
+.btn-outline-warning:hover,
+.btn-outline-info:hover,
+.dark .btn-outline-success:hover,
+.dark .btn-outline-warning:hover,
+.dark .btn-outline-info:hover {
+  color: #fff;
+}

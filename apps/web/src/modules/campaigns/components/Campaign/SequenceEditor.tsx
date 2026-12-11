@@ -31,12 +31,12 @@ export function SequenceEditor({
   addMessage: () => void;
 }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3 mb-2">
         <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-primary font-bold">
           2
         </div>
-        <h3 className="m-0 text-xl font-bold dark:text-white-light">Mensajes</h3>
+        <h3 className="m-0 text-base font-semibold dark:text-white-light">Mensajes</h3>
       </div>
       <div className="ml-3 flex flex-col gap-8 border-l border-slate-200 pl-4 dark:border-slate-800">
         {sequence.map((msg, idx) => (
@@ -135,6 +135,7 @@ export function SequenceEditor({
                 <span>Espera después:</span>
                 <input
                   type="number"
+                  aria-label={`Espera después del mensaje ${idx + 1} en milisegundos`}
                   className="w-16 border-b border-slate-300 bg-transparent pb-0.5 text-center text-sm focus:border-primary focus:outline-none dark:border-slate-700"
                   min={0}
                   step={500}
@@ -142,10 +143,7 @@ export function SequenceEditor({
                   onChange={(e) => updateMessage(msg.id, { delayAfterMs: Number(e.target.value) })}
                 />
                 <span>
-                  ms{' '}
-                  <span className="opacity-70 text-xs">
-                    ({(msg.delayAfterMs / 1000).toFixed(1)}s)
-                  </span>
+                  ms <span className="text-xs">({(msg.delayAfterMs / 1000).toFixed(1)}s)</span>
                 </span>
               </div>
             </div>

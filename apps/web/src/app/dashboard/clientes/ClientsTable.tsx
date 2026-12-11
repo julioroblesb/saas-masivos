@@ -310,7 +310,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
   return (
     <div className="flex flex-col h-full">
       {/* Top Bar / Filters */}
-      <div className="p-4 sm:p-6 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div className="p-4 flex flex-col sm:flex-row justify-between items-center gap-4">
         <div className="relative w-full sm:max-w-md">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
           <input
@@ -333,7 +333,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
         </button>
       </div>
 
-      <div className="flex flex-col gap-4 border-b border-black-light px-4 pb-5 dark:border-dark-light sm:px-6">
+      <div className="flex flex-col gap-4 border-b border-black-light px-4 pb-4 dark:border-dark-light sm:px-4">
         <div className="flex flex-wrap items-center gap-2" aria-label="Filtrar por segmento">
           {['Todos', 'VIP', 'Frecuente', 'Nuevo', 'En Riesgo', 'Perdido', 'Ocasional'].map(
             (value) => (
@@ -348,7 +348,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                 }}
               >
                 {value === 'En Riesgo' ? 'En riesgo' : value}
-                <span className="text-xs opacity-75">
+                <span className="text-xs">
                   {value === 'Todos'
                     ? activeClients.length
                     : activeClients.filter(
@@ -382,7 +382,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
         </div>
       </div>
       {/* Main Container */}
-      <div className="p-4 sm:p-6 flex-1 min-h-[400px]">
+      <div className="p-4 flex-1 min-h-[400px]">
         {filteredClients.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 animate-in fade-in duration-500">
             <div className="w-16 h-16 bg-zinc-50 dark:bg-zinc-900/50 rounded-full flex items-center justify-center mb-4 border border-black-light dark:border-dark-light">
@@ -503,7 +503,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                         </span>
                       </td>
                       <td className="py-4 px-4 text-center">
-                        <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                        <span className="font-medium text-emerald-700 dark:text-emerald-400">
                           S/ {client.total_spent || 0}
                         </span>
                       </td>
@@ -629,7 +629,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
                       <span className="text-zinc-400 block text-xs uppercase tracking-wider font-semibold">
                         Total Gastado
                       </span>
-                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                         S/ {client.total_spent || 0}
                       </span>
                     </div>
@@ -642,7 +642,7 @@ export function ClientsTable({ initialClients }: { initialClients: ClientMetric[
       </div>
 
       {filteredClients.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black-light px-4 py-4 text-sm dark:border-dark-light sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black-light px-4 py-4 text-sm dark:border-dark-light sm:px-4">
           <span className="text-muted">
             {(currentPage - 1) * 10 + 1}–{Math.min(currentPage * 10, filteredClients.length)} de{' '}
             {filteredClients.length} clientes

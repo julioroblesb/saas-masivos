@@ -2,6 +2,7 @@
 import { confirmAction } from '@/components/ui/confirm-action';
 import { useModalFocus } from '@/hooks/useModalFocus';
 import { VISIT_LABELS, ReceptionVisitList } from './ReceptionVisitList';
+import { sortReceptionVisits } from '@/lib/reception-order';
 import { clientIdentityOption } from '@/lib/client-identity';
 import { SystemSelect } from '@/components/ui/SystemSelect';
 import { SystemDateField } from '@/components/ui/SystemDateField';
@@ -9,17 +10,7 @@ import { SystemDateField } from '@/components/ui/SystemDateField';
 import React, { useCallback, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { normalizeSearch } from '@/lib/workspace-navigation';
-import {
-  Calendar as CalendarIcon,
-  Clock,
-  Plus,
-  Search,
-  CheckCircle,
-  XCircle,
-  Activity,
-  Coins,
-  Edit,
-} from 'lucide-react';
+import { Clock, Plus, Search, CheckCircle, XCircle, Coins, Edit } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import withReactContent from 'sweetalert2-react-content';
@@ -663,10 +654,13 @@ export function AtencionesManager({
   }, [search, visits]);
 
   const today = formatBusinessDateKey(new Date());
-  const receptionVisits = filteredVisits.filter(
-    (visit) =>
-      visit.status === 'en_curso' ||
-      (visit.status === 'agendado' && formatBusinessDateKey(visit.visit_date) <= today),
+  const receptionVisits = sortReceptionVisits(
+    filteredVisits.filter(
+      (visit) =>
+        visit.status === 'en_curso' ||
+        (visit.status === 'agendado' && formatBusinessDateKey(visit.visit_date) <= today),
+    ),
+    today,
   );
   const futureVisits = filteredVisits.filter(
     (visit) => visit.status === 'agendado' && formatBusinessDateKey(visit.visit_date) > today,
@@ -712,57 +706,25 @@ export function AtencionesManager({
   const selectedEditService = services.find((s) => s.id === editForm.service_id);
 
   return (
-    <div className="flex h-full flex-col space-y-4 sm:space-y-6">
-      {/* Header Stats */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-4">
-        <div className="relative overflow-hidden rounded-2xl border border-primary bg-primary p-3 text-white sm:p-4">
-          <div className="flex justify-between items-start relative z-10">
-            <div className="flex flex-col space-y-1">
-              <p className="truncate text-xs font-semibold text-white/80">Total</p>
-              <h2 className="mt-1 text-2xl font-bold tabular-nums">{visitCounts.total}</h2>
-            </div>
-            <div className="hidden rounded-lg bg-white/20 p-2 sm:block">
-              <Activity className="h-5 w-5 text-white" />
-            </div>
-          </div>
+    <div className="flex h-full flex-col space-y-4">
+      <dl className="reception-stats">
+        <div>
+          <dt>Total de atenciones</dt>
+          <dd>{visitCounts.total}</dd>
         </div>
-
-        <div className="rounded-2xl border border-black-light bg-white p-3 dark:border-dark-light dark:bg-dark sm:p-4">
-          <div className="flex justify-between items-start">
-            <div className="flex flex-col space-y-1">
-              <p className="truncate text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                En atención
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tabular-nums text-black dark:text-white">
-                {visitCounts.active}
-              </h2>
-            </div>
-            <div className="hidden rounded-lg bg-white-light p-2 dark:bg-zinc-900 sm:block">
-              <Clock className="h-5 w-5 text-amber-500" />
-            </div>
-          </div>
+        <div>
+          <dt>En atención</dt>
+          <dd>{visitCounts.active}</dd>
         </div>
-
-        <div className="rounded-2xl border border-black-light bg-white p-3 dark:border-dark-light dark:bg-dark sm:p-4">
-          <div className="flex justify-between items-start">
-            <div className="flex flex-col space-y-1">
-              <p className="text-sm font-semibold text-zinc-500 dark:text-zinc-400">
-                Próximas citas
-              </p>
-              <h2 className="mt-1 text-2xl font-bold tabular-nums text-black dark:text-white">
-                {visitCounts.upcoming}
-              </h2>
-            </div>
-            <div className="hidden rounded-lg bg-white-light p-2 dark:bg-zinc-900 sm:block">
-              <CalendarIcon className="h-5 w-5 text-blue-500" />
-            </div>
-          </div>
+        <div>
+          <dt>Próximas citas</dt>
+          <dd>{visitCounts.upcoming}</dd>
         </div>
-      </div>
+      </dl>
 
       {/* Control Bar & Tabs */}
-      <div className="flex flex-col gap-4 bg-white dark:bg-dark p-4 rounded-3xl border border-black-light dark:border-dark-light">
-        <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-900 p-1.5 rounded-2xl w-full">
+      <div className="flex flex-col gap-3 bg-white dark:bg-dark p-3 rounded-xl border border-black-light dark:border-dark-light">
+        <div className="grid grid-cols-3 gap-1 bg-zinc-100 dark:bg-zinc-900 p-1 rounded-lg w-full">
           <button
             onClick={() => setActiveTab('activas')}
             className={`px-3 py-2.5 rounded-xl font-semibold text-sm transition-all min-h-[44px] flex items-center justify-center flex-1 sm:flex-initial ${
@@ -800,21 +762,35 @@ export function AtencionesManager({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 w-4 h-4" />
             <input
               type="text"
+              aria-label="Buscar atenciones"
               placeholder={
                 activeTab === 'historial'
                   ? 'Buscar en esta página...'
                   : 'Nombre, DNI, celular o servicio...'
               }
-              className="form-input pl-10 rounded-xl border-black-light dark:border-dark-light text-sm w-full bg-zinc-50 dark:bg-zinc-900"
+              className="form-input pl-10 pr-10 rounded-xl border-black-light dark:border-dark-light text-sm w-full bg-zinc-50 dark:bg-zinc-900"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            {search && (
+              <button
+                type="button"
+                aria-label="Limpiar búsqueda de atenciones"
+                className="absolute right-0 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center text-muted max-lg:h-11 max-lg:w-11"
+                onClick={() => setSearch('')}
+              >
+                <XCircle size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
           <button
             onClick={handleOpenModal}
+            aria-label="Nueva Atención"
             className="btn btn-primary rounded-xl px-5 gap-2 font-bold min-h-[44px] flex items-center justify-center shrink-0"
           >
-            <Plus className="w-4 h-4" /> Nueva Atención
+            <Plus className="w-4 h-4" />
+            <span className="sm:hidden">Nueva</span>
+            <span className="hidden sm:inline">Nueva Atención</span>
           </button>
         </div>
       </div>
@@ -824,14 +800,17 @@ export function AtencionesManager({
         className="space-y-4"
       >
         {activeTab !== 'historial' && (
-          <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 text-sm text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <strong>1. Recibe al cliente</strong> → <strong>2. Presta el servicio</strong> →{' '}
-            <strong>3. Finaliza y registra el pago.</strong>
-            <p className="mt-1">
+          <details className="reception-guide">
+            <summary>Cómo registrar una atención</summary>
+            <p>
+              <strong>1. Recibe al cliente</strong> → <strong>2. Presta el servicio</strong> →{' '}
+              <strong>3. Finaliza y registra el pago.</strong>
+            </p>
+            <p>
               La hora reservada no confirma la llegada. Si cambia el plan, reprograma, cancela o
               registra que no asistió.
             </p>
-          </div>
+          </details>
         )}
         {activeTab === 'historial' && (
           <div className="grid gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:grid-cols-[1fr_1fr_auto] dark:border-zinc-800 dark:bg-dark">
@@ -876,6 +855,8 @@ export function AtencionesManager({
                 : historyVisits
           }
           history={activeTab === 'historial'}
+          upcoming={activeTab === 'proximas'}
+          searching={Boolean(search.trim())}
           busy={isSubmitting}
           onArrive={handleArrival}
           onFinish={(visit) => handleUpdateStatus(visit.id, 'completado')}
@@ -930,9 +911,7 @@ export function AtencionesManager({
 
       {/* Modal - Nueva Atención */}
       {isModalOpen && (
-        <div
-          className="fixed inset-0 z-[999] flex items-center justify-center p-4 py-4 sm:py-6 bg-black/40 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-300"
-        >
+        <div className="fixed inset-0 z-[999] flex items-center justify-center p-4 py-4 sm:py-6 bg-black/40 backdrop-blur-sm overflow-y-auto animate-in fade-in duration-300">
           <div
             ref={newRef}
             role="dialog"
@@ -946,7 +925,8 @@ export function AtencionesManager({
               </h3>
               <button
                 type="button"
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-white transition-colors bg-zinc-100 dark:bg-zinc-800 p-2 rounded-full min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label="Cerrar nueva atención"
+                className="workspace-dialog-close"
                 onClick={() => setIsModalOpen(false)}
               >
                 <XCircle className="w-5 h-5" />
@@ -1012,10 +992,14 @@ export function AtencionesManager({
 
               {!showNewPatient ? (
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-1"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Seleccionar Cliente *
                   </label>
                   <CustomSelect
+                    inputId="attention-field-1"
                     options={contacts
                       .filter((c): c is AtencionContact & { id: string } => Boolean(c.id))
                       .map(clientIdentityOption)}
@@ -1028,10 +1012,14 @@ export function AtencionesManager({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                    <label
+                      htmlFor="attention-field-2"
+                      className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                    >
                       Nombre *
                     </label>
                     <input
+                      id="attention-field-2"
                       type="text"
                       placeholder="Ej: María Pérez"
                       className="form-input rounded-xl border-black-light dark:border-dark-light text-sm"
@@ -1040,10 +1028,14 @@ export function AtencionesManager({
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                    <label
+                      htmlFor="attention-field-3"
+                      className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                    >
                       Teléfono *
                     </label>
                     <input
+                      id="attention-field-3"
                       type="text"
                       placeholder="Ej: 987 654 321"
                       className="form-input rounded-xl border-black-light dark:border-dark-light text-sm"
@@ -1056,10 +1048,14 @@ export function AtencionesManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-4"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Servicio *
                   </label>
                   <CustomSelect
+                    inputId="attention-field-4"
                     options={services.map((s) => ({
                       value: s.id,
                       label: `${s.name} - S/ ${s.price}`,
@@ -1077,10 +1073,14 @@ export function AtencionesManager({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-5"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Especialista
                   </label>
                   <CustomSelect
+                    inputId="attention-field-5"
                     options={[
                       { value: '', label: 'Sin asignar' },
                       ...staffList.map((st) => ({ value: st.id, label: st.name })),
@@ -1101,10 +1101,14 @@ export function AtencionesManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-6"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Fecha y Hora *
                   </label>
                   <CustomDatePicker
+                    id="attention-field-6"
                     enableTime
                     aria-label="Fecha y hora de la atención"
                     disabled={visitIntent === 'present'}
@@ -1116,10 +1120,14 @@ export function AtencionesManager({
                 </div>
 
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-7"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Precio Cobrado (S/)
                   </label>
                   <input
+                    id="attention-field-7"
                     type="number"
                     min={0}
                     className="form-input rounded-xl border-black-light dark:border-dark-light text-sm"
@@ -1133,10 +1141,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-8"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Notas de la atención
                 </label>
                 <textarea
+                  id="attention-field-8"
                   rows={2}
                   placeholder="Detalles o requerimientos especiales..."
                   className="form-textarea rounded-xl border-black-light dark:border-dark-light text-sm w-full"
@@ -1187,8 +1199,10 @@ export function AtencionesManager({
                 <Clock className="w-5 h-5 text-amber-500" /> Registrar en Historial
               </h3>
               <button
+                type="button"
+                aria-label="Cerrar registro histórico"
                 onClick={() => setIsPastOutcomeModalOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="workspace-dialog-close"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -1201,10 +1215,14 @@ export function AtencionesManager({
 
             <div className="space-y-4">
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-9"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Resultado de la Atención
                 </label>
                 <SystemSelect
+                  id="attention-field-9"
                   className="form-select rounded-xl border-black-light dark:border-dark-light text-sm w-full bg-white dark:bg-dark"
                   value={pastOutcome.status}
                   onChange={(e) =>
@@ -1291,8 +1309,10 @@ export function AtencionesManager({
                 <Coins className="w-5 h-5 text-emerald-500" /> Registrar Abono de Pago
               </h3>
               <button
+                type="button"
+                aria-label="Cerrar registro de abono"
                 onClick={() => setIsPaymentModalOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="workspace-dialog-close"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -1327,10 +1347,14 @@ export function AtencionesManager({
             />
             <div className="hidden">
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-10"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Monto del Abono (S/) *
                 </label>
                 <input
+                  id="attention-field-10"
                   type="number"
                   min={1}
                   max={Math.max(
@@ -1346,10 +1370,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-11"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Método de Pago *
                 </label>
                 <SystemSelect
+                  id="attention-field-11"
                   className="form-select rounded-xl border-black-light dark:border-dark-light text-sm w-full capitalize"
                   value={paymentDraft.method}
                   onChange={(e) =>
@@ -1403,7 +1431,7 @@ export function AtencionesManager({
               <button
                 aria-label="Cerrar finalización"
                 onClick={() => setIsCompleteModalOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="workspace-dialog-close"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -1444,10 +1472,14 @@ export function AtencionesManager({
                 )}
               />
               <div className="hidden">
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-12"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Método de Pago
                 </label>
                 <SystemSelect
+                  id="attention-field-12"
                   className="form-select rounded-xl border-black-light dark:border-dark-light text-sm w-full capitalize"
                   value={completeForm.payment.method}
                   onChange={(e) =>
@@ -1466,10 +1498,14 @@ export function AtencionesManager({
               </div>
 
               <div className="hidden">
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-13"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Monto Recibido Hoy (S/)
                 </label>
                 <input
+                  id="attention-field-13"
                   type="number"
                   min={0}
                   className="form-input rounded-xl border-black-light dark:border-dark-light text-sm w-full"
@@ -1506,10 +1542,14 @@ export function AtencionesManager({
 
               {completeForm.payment.mode !== 'full' && (
                 <div>
-                  <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                  <label
+                    htmlFor="attention-field-14"
+                    className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                  >
                     Fecha de cobro del saldo *
                   </label>
                   <SystemDateField
+                    id="attention-field-14"
                     aria-label="Fecha de cobro del saldo"
                     type="date"
                     className="form-input rounded-xl border-black-light dark:border-dark-light text-sm w-full bg-white dark:bg-dark"
@@ -1522,10 +1562,14 @@ export function AtencionesManager({
               )}
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-15"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Notas Finales
                 </label>
                 <textarea
+                  id="attention-field-15"
                   rows={2}
                   className="form-textarea rounded-xl border-black-light dark:border-dark-light text-sm w-full"
                   value={completeForm.notes}
@@ -1570,8 +1614,10 @@ export function AtencionesManager({
                 <Edit className="w-5 h-5 text-primary" /> Editar Atención
               </h3>
               <button
+                type="button"
+                aria-label="Cerrar edición"
                 onClick={() => setIsEditModalOpen(false)}
-                className="text-zinc-400 hover:text-white"
+                className="workspace-dialog-close"
               >
                 <XCircle className="w-5 h-5" />
               </button>
@@ -1579,10 +1625,14 @@ export function AtencionesManager({
 
             <div className="space-y-3">
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-16"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Servicio
                 </label>
                 <CustomSelect
+                  inputId="attention-field-16"
                   options={services.map((s) => ({ value: s.id, label: s.name }))}
                   value={
                     selectedEditService
@@ -1596,10 +1646,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-17"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Especialista
                 </label>
                 <CustomSelect
+                  inputId="attention-field-17"
                   options={[
                     { value: '', label: 'Sin asignar' },
                     ...staffList.map((st) => ({ value: st.id, label: st.name })),
@@ -1621,10 +1675,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-18"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Fecha y Hora
                 </label>
                 <CustomDatePicker
+                  id="attention-field-18"
                   enableTime
                   value={editForm.scheduled_date}
                   onChangeDate={(dateStr) =>
@@ -1634,10 +1692,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-19"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Precio Cobrado (S/)
                 </label>
                 <input
+                  id="attention-field-19"
                   type="number"
                   min={0}
                   className="form-input rounded-xl border-black-light dark:border-dark-light text-sm"
@@ -1657,10 +1719,14 @@ export function AtencionesManager({
               </div>
 
               <div>
-                <label className="text-xs font-bold uppercase text-zinc-400 block mb-1">
+                <label
+                  htmlFor="attention-field-20"
+                  className="text-xs font-bold uppercase text-zinc-600 dark:text-zinc-300 block mb-1"
+                >
                   Notas
                 </label>
                 <textarea
+                  id="attention-field-20"
                   rows={2}
                   className="form-textarea rounded-xl border-black-light dark:border-dark-light text-sm w-full"
                   value={editForm.notes}

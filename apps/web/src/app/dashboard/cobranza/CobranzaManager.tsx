@@ -262,7 +262,7 @@ export default function CobranzaManager({
                     </div>
                     <div>
                       <dt className="text-zinc-500">Pagado</dt>
-                      <dd className="mt-1 font-semibold tabular-nums text-emerald-600">
+                      <dd className="mt-1 font-semibold tabular-nums text-emerald-700 dark:text-emerald-300">
                         {money(debt.amount_paid)}
                       </dd>
                     </div>

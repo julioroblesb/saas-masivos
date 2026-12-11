@@ -19,7 +19,7 @@ export function CatalogToolbar({
       <div className="relative w-full max-w-md">
         <Search
           size={17}
-          className="pointer-events-none absolute left-3 top-3.5 text-muted"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
           aria-hidden="true"
         />
         <input
@@ -33,7 +33,7 @@ export function CatalogToolbar({
         {value && (
           <button
             type="button"
-            className="absolute right-0 top-0 flex size-11 items-center justify-center text-muted"
+            className="absolute right-0 top-1/2 -translate-y-1/2 flex size-8 lg:size-8 max-lg:size-11 items-center justify-center text-muted"
             onClick={() => onChange('')}
             aria-label="Limpiar búsqueda"
           >

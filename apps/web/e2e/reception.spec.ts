@@ -130,14 +130,14 @@ test.describe('reception workflow with actual local persistence', () => {
     await dialog.getByRole('combobox', { name: 'Método de pago', exact: true }).click();
     await expect(page.getByRole('listbox')).toBeVisible();
     await page.screenshot({
-      path: '../../docs/refactor/19-reception-experience/after-payment-method.png',
+      path: '../../docs/refactor/20-compact-workspace/after-payment-method.png',
     });
     await page.getByRole('option', { name: 'Yape', exact: true }).click();
     await page.getByLabel('Número de operación', { exact: true }).fill('0068241937');
     await page.getByLabel('Fecha y hora del pago', { exact: true }).click();
     await expect(page.locator('.flatpickr-calendar.open .flatpickr-time')).toBeVisible();
     await page.screenshot({
-      path: '../../docs/refactor/19-reception-experience/after-payment-calendar.png',
+      path: '../../docs/refactor/20-compact-workspace/after-payment-calendar.png',
     });
     await page.keyboard.press('Escape');
     await dialog.getByRole('button', { name: 'Cobrar después', exact: true }).click();

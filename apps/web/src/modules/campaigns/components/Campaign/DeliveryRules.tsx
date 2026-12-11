@@ -27,15 +27,15 @@ export function DeliveryRules({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-primary font-bold">
           3
         </div>
-        <h3 className="m-0 text-xl font-bold dark:text-white-light">Cadencia de Envío</h3>
+        <h3 className="m-0 text-base font-semibold dark:text-white-light">Cadencia de Envío</h3>
       </div>
 
-      <div className="flex flex-col gap-5 sm:pl-11">
+      <div className="flex flex-col gap-4">
         <p className="text-sm text-zinc-500 dark:text-zinc-400">
           Para evitar ser detectado como SPAM, el sistema espera un tiempo aleatorio entre cada
           mensaje enviado. Configura los rangos de espera aquí.

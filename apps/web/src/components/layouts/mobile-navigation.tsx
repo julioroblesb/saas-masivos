@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import type { IRootState } from '@/store';
 import { Menu } from 'lucide-react';
 import { toggleSidebar } from '@/store/themeConfigSlice';
 import { useWorkspace } from '@/hooks/queries/useWorkspace';
@@ -11,6 +12,7 @@ import { isCurrentRoute, workspaceNavigation } from '@/lib/workspace-navigation'
 export default function MobileNavigation() {
   const pathname = usePathname();
   const dispatch = useDispatch();
+  const open = useSelector((state: IRootState) => state.themeConfig.sidebar);
   const { data } = useWorkspace();
   if (!data || data.role === 'super_admin') return null;
   return (
@@ -33,6 +35,7 @@ export default function MobileNavigation() {
             type="button"
             onClick={() => dispatch(toggleSidebar())}
             aria-controls="workspace-sidebar"
+            aria-expanded={open}
           >
             <Menu size={21} aria-hidden="true" />
             <span>Más</span>

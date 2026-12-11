@@ -9,6 +9,8 @@ import { PaymentHistory } from '@/components/payments/PaymentHistory';
 interface Props {
   visits: AtencionVisit[];
   history?: boolean;
+  searching?: boolean;
+  upcoming?: boolean;
   busy: boolean;
   onArrive: (visit: AtencionVisit) => void;
   onFinish: (visit: AtencionVisit) => void;
@@ -28,6 +30,8 @@ export const VISIT_LABELS: Record<string, string> = {
 export function ReceptionVisitList({
   visits,
   history = false,
+  searching = false,
+  upcoming = false,
   busy,
   onArrive,
   onFinish,
@@ -41,17 +45,27 @@ export function ReceptionVisitList({
       <div className="rounded-2xl border border-zinc-200 bg-white px-6 py-12 text-center dark:border-zinc-800 dark:bg-dark">
         <CheckCircle2 className="mx-auto mb-3 h-8 w-8 text-zinc-400" aria-hidden="true" />
         <p className="font-semibold">
-          {history ? 'No hay atenciones en este historial.' : 'Todo en orden por aquí.'}
+          {searching
+            ? 'No encontramos atenciones con esa búsqueda.'
+            : history
+              ? 'No hay atenciones en este historial.'
+              : upcoming
+                ? 'No hay próximas citas.'
+                : 'Todo en orden por aquí.'}
         </p>
         <p className="mt-2 text-sm text-zinc-500">
-          {history
-            ? 'Prueba otra fecha o búsqueda.'
-            : 'Las citas reservadas aparecen por recibir. Marca la llegada cuando el cliente esté en el salón.'}
+          {searching
+            ? 'Prueba con otro nombre, DNI, celular o servicio, o limpia la búsqueda.'
+            : history
+              ? 'Prueba otra fecha o búsqueda.'
+              : upcoming
+                ? 'Agenda una cita desde Nueva Atención o desde la agenda.'
+                : 'Las citas reservadas aparecen por recibir. Marca la llegada cuando el cliente esté en el salón.'}
         </p>
       </div>
     );
   return (
-    <div className="space-y-3">
+    <div className="reception-list">
       {visits.map((visit) => {
         const price = Number(visit.price_charged || 0),
           paid = Number(visit.amount_paid || 0);
@@ -63,10 +77,10 @@ export function ReceptionVisitList({
           <article
             key={visit.id}
             aria-label={`Atención de ${visit.contact_name || 'cliente'}`}
-            className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-dark"
+            className="reception-visit"
           >
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0 space-y-1.5">
+            <div className="reception-visit-summary">
+              <div className="reception-visit-identity">
                 <div className="flex flex-wrap items-center gap-2">
                   <ClientProfileInteractiveName
                     client={visit.crm_marketing_contacts}
@@ -96,7 +110,7 @@ export function ReceptionVisitList({
                     </p>
                   )}
               </div>
-              <div className="text-right text-sm">
+              <div className="reception-visit-price">
                 <p className="text-zinc-500">Total del servicio</p>
                 <p className="text-xl font-bold tabular-nums">S/ {price.toFixed(2)}</p>
                 {history && visit.status === 'completado' && (
@@ -126,7 +140,7 @@ export function ReceptionVisitList({
                 </div>
               </details>
             )}
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-zinc-100 pt-4 dark:border-zinc-800">
+            <div className="reception-visit-actions">
               {pending && (
                 <button
                   className="btn btn-primary min-h-11 gap-2"

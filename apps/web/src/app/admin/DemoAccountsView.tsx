@@ -302,6 +302,7 @@ export function DemoAccountsView({
                   <th className="py-3 px-4 w-10">
                     <input
                       type="checkbox"
+                      aria-label="Seleccionar todas las demos visibles"
                       checked={isAllVisibleSelected}
                       onChange={toggleSelectAllVisible}
                       className="size-4 rounded border-zinc-300 text-primary focus:ring-primary/20"
@@ -337,6 +338,7 @@ export function DemoAccountsView({
                       <td className="py-3.5 px-4">
                         <input
                           type="checkbox"
+                          aria-label={`Seleccionar demo ${company.name}`}
                           checked={isSelected}
                           onChange={() => toggleSelectOne(company.id)}
                           className="size-4 rounded border-zinc-300 text-primary focus:ring-primary/20"
@@ -344,7 +346,7 @@ export function DemoAccountsView({
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="size-9 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold text-sm shrink-0">
+                          <div className="size-9 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 flex items-center justify-center font-bold text-sm shrink-0">
                             {company.name.charAt(0).toUpperCase()}
                           </div>
                           <div>

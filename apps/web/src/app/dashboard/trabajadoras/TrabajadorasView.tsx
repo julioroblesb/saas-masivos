@@ -115,10 +115,10 @@ export default function TrabajadorasView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-bold text-black dark:text-white">Gestión de Equipo</h2>
+          <h1 className="type-page-title text-black dark:text-white">Gestión de Equipo</h1>
           <p className="text-zinc-500">Registra a tu equipo y asigna los servicios que realizan.</p>
         </div>
         <button
@@ -232,7 +232,7 @@ export default function TrabajadorasView() {
             aria-labelledby="staff-form-title"
             className="bg-white dark:bg-dark rounded-3xl shadow-xl w-full max-w-lg overflow-hidden border border-black-light dark:border-dark-light animate-in zoom-in-95 slide-in-from-bottom-4 duration-300"
           >
-            <div className="flex items-center justify-between p-6 border-b border-black-light dark:border-dark-light">
+            <div className="flex items-center justify-between p-4 border-b border-black-light dark:border-dark-light">
               <h3
                 id="staff-form-title"
                 className="text-xl font-bold text-black dark:text-white flex items-center gap-2"
@@ -244,13 +244,13 @@ export default function TrabajadorasView() {
               </h3>
               <button
                 onClick={() => setIsModalOpen(false)}
-                className="p-2 text-zinc-400 hover:text-black dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                className="p-2 text-zinc-500 dark:text-zinc-400 hover:text-black dark:hover:text-white rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+            <div className="p-4 space-y-5 max-h-[70vh] overflow-y-auto">
               <div>
                 <label className="text-sm font-semibold mb-2 block text-black dark:text-white">
                   Nombre *
@@ -365,7 +365,7 @@ export default function TrabajadorasView() {
               </label>
             </div>
 
-            <div className="p-6 border-t border-black-light dark:border-dark-light flex justify-end gap-3">
+            <div className="p-4 border-t border-black-light dark:border-dark-light flex justify-end gap-3">
               <button
                 className="btn btn-outline-danger rounded-xl px-6"
                 onClick={() => setIsModalOpen(false)}

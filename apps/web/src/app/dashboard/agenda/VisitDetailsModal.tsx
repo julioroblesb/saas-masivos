@@ -214,7 +214,7 @@ export function VisitDetailsModal({
                     <p className="font-medium text-zinc-900 dark:text-zinc-100 capitalize flex items-center gap-2">
                       {visit.payment_status}
                       {visit.price_charged ? (
-                        <span className="bg-emerald-500/10 text-emerald-600 px-2 py-0.5 rounded font-bold text-sm border border-emerald-500/20">
+                        <span className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded font-bold text-sm border border-emerald-500/20">
                           S/ {visit.price_charged}
                         </span>
                       ) : null}
